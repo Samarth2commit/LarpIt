@@ -7,6 +7,7 @@ export function setLang(l) { lang = l; try { localStorage.setItem('larpit-lang',
 
 // Lines written in Hinglish, in English
 export const EN = {
+  'Tune bola "on the way". Kidhar hai exactly?': 'You said "on the way". Where exactly?', 'Pakka! 10:30.': 'Sure! 10:30.',
   'Kal cricket? 10:30 sharp, ground pe.': 'Cricket tomorrow? 10:30 sharp, at the ground.', 'Pakka bhai! Main toh 10 baje hi aa jaunga.': "Done, brother! I'll be there by 10.",
   'Tu? Last time "5 minutes" bola tha. Match khatam ho gaya tha.': 'You? Last time you said "5 minutes". The match was over.', 'Arre, woh toh traffic tha yaar!': 'Hey, that was traffic, man!',
   'Traffic? Tu bed pe tha. Fan ki awaaz aa rahi thi.': 'Traffic? You were in bed. I could hear the fan.', 'Kal pakka. Chai ki kasam.': 'Tomorrow, for sure. I swear on this chai.', 'Late aaya toh umpire banega. Samjha?': "Come late and you're the umpire. Got it?",

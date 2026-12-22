@@ -27,6 +27,7 @@ Update this file after every prompt. Newest entry first.
 ## Log
 | Time | Who | What changed | Tested |
 |---|---|---|---|
+| 22 Dec, 5:02 PM | Claude | English mode: two chat messages that were still in Hinglish, and one voice clip. 80 second demo video in demo/ (not in Git) | Checked all English text for Hinglish words. Video: length, loudness, pictures, speech recognition. Nobody has listened to it |
 | 22 Dec, 4:30 PM | Claude | Hinglish or English (text and voices), pause, mission restart, key guide for new players, new bathroom with a real door, cricket film | Real mouse and keys in three overlapping parts (opening, brush, phone reply and Room start in English; Room to booking in Hinglish; bus to the Master ending in English), pause in a task, film, phone and pop-up, restart, Late ending restart. Phone layout only looked at. English voices not listened to |
 | 22 Dec, afternoon | Claude | Full 3D rebuild, AI Sam, scenes, sound, docs | Automated: each task won with keyboard or mouse, all four endings, 1280x720 and 390x780 |
 | 22 Dec, 3:34 PM | Claude | README, IMPLEMENTATION, PHASES and progress page brought up to date | Real mouse and keys, no shortcuts inside tasks, in three overlapping parts: opening to Room, Room (mouse only) to booking, bus to the Master ending with "Online" refused then cash |
