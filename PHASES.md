@@ -136,13 +136,12 @@ Time: 3:40 to 4:00 | Prompts: 7
 
 ### Inputs you give
 
-- [ ] Five voice clips of Sam as MP3, 1 to 4 seconds each
+- [x] Voices: done, 107 Sarvam clips in public/audio/v
 - [ ] Final jokes and dialogue for src/data.js
 
 ### Clear before you start
 
 - [ ] Whoever plays Sam agrees to be in a public game
-- [ ] Clips are named sam-kidhar, sam-video, sam-jhoot, sam-laugh and sam-sigh
 - [ ] Prompts 3 and 5 are finished, because they change the same file
 
 ### Output

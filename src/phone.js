@@ -1,6 +1,7 @@
 import { G, suspect, spend, getCaught, timeText, float } from './state.js';
 import { RULES, TRUTH, CAUGHT, BACKUP } from './data.js';
-import { sfx, voice } from './audio.js';
+import { sfx, speak, dur, preload } from './audio.js';
+import { faces, lalit } from './people.js';
 
 const $ = id => document.getElementById(id), chat = $('chat'), replies = $('replies'), phone = $('phone'), status = $('phoneStatus');
 export const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -10,8 +11,11 @@ function bubble(who) {
   if (who !== 'note' && !$('hud').hidden) { const s = document.createElement('small'); s.textContent = timeText(); d.append(s); }
   return d;
 }
+// The phone is off the screen until something happens. peek() shows it for a moment, for example after a photo.
+let closing; export function openPhone(buzz) { clearTimeout(closing); phone.inert = false; phone.classList.add('open'); down(); if (buzz) { phone.classList.add('buzz'); setTimeout(() => phone.classList.remove('buzz'), 700); } }
+export function closePhone(ms = 0) { clearTimeout(closing); closing = setTimeout(() => { phone.classList.remove('open', 'buzz'); phone.inert = true; $('call').hidden = $('app').hidden = true; }, ms); }
 const down = () => (chat.scrollTop = chat.scrollHeight);
-export function say(text, who = 'sam') { bubble(who).prepend(text); down(); if (who === 'sam') sfx('msg'); if (who === 'me') sfx('send'); }
+export function say(text, who = 'sam') { bubble(who).prepend(text); down(); if (who === 'sam') sfx('msg'); if (who === 'me') { sfx('send'); lalit.talk(dur(text)); } speak(text); }
 export function sayPhoto(src) { const i = new Image(); i.src = src; i.alt = 'The photo you sent'; bubble('me').prepend(i); i.onload = down; down(); }
 // Both lies side by side, so being caught feels fair.
 function showClash(old, now) { const d = bubble('note clash'); for (const [a, b] of [['You said', old], ['Now you say', now]]) { const p = document.createElement('p'), s = document.createElement('b'); s.textContent = a + ': '; p.append(s, `"${b}"`); d.append(p); } down(); }
@@ -19,8 +23,8 @@ function showClash(old, now) { const d = bubble('note clash'); for (const [a, b]
 // The clock never runs while Sam is typing, so slow replies can't cost the player time.
 async function samTypes(lines) {
   const was = G.running; G.running = false; status.textContent = 'typing…';
-  for (const l of [].concat(lines)) { await wait(650); say(l); }
-  status.textContent = 'online'; await wait(500); if (!G.over) G.running = was;
+  for (const l of [].concat(lines)) { await wait(350); say(l); await wait(dur(l) * 1000); }
+  status.textContent = 'online'; await wait(150); if (!G.over) G.running = was;
 }
 function choose(options, typed) {
   return new Promise(res => {
@@ -47,20 +51,29 @@ async function judge(reply, beat) {
   status.textContent = 'online'; if (!G.over) G.running = was; return out;
 }
 
+// The phone rings until the player answers
+function ringing(video) {
+  return new Promise(res => {
+    const c = $('call'); c.className = video ? 'video' : ''; c.innerHTML = `<div><h3>Sam</h3><p>${video ? 'Video call' : 'Calling'}…</p></div><img alt=""><button>${video ? '📹' : '📞'} Answer</button>`; c.querySelector('img').src = faces[G.sus >= 40 ? 'angry' : 'cross'] || '';
+    c.hidden = false; sfx('ring'); const again = setInterval(() => sfx('ring'), 1500), stop = () => { clearInterval(again); c.hidden = true; res(); }; c.querySelector('button').onclick = stop; answer = stop;
+  });
+}
+let answer = () => {};
+
 export async function playBeat(beat) {
-  phone.classList.add('buzz', 'active'); setTimeout(() => phone.classList.remove('buzz'), 700);
-  if (beat.kind === 'Phone call') voice('sam-kidhar'); else if (beat.kind === 'Video call') voice('sam-video'); else sfx('buzz');
-  say(beat.kind, 'note'); beat.ask.forEach(a => say(a));
+  preload([...beat.ask, ...beat.replies.flatMap(r => [r.t, r.sam]), ...TRUTH.sam, TRUTH.t]); openPhone(true);
+  if (/call/.test(beat.kind)) { await ringing(beat.kind === 'Video call'); if (G.over) return; } else sfx('buzz');
+  say(beat.kind, 'note'); beat.ask.forEach(a => say(a)); if (beat.kind === 'Live location') { const m = document.createElement('div'); m.className = 'pin'; m.textContent = '📍'; chat.lastChild.prepend(m); down(); }
   let opts = shuffle(beat.replies);
   for (;;) {
     const o = await choose(G.known ? opts : [...opts, { k: 't', t: TRUTH.t }], true); if (G.over) return;
-    say(o.t, 'me'); let kind = o.k, claim = o.claim, line = o.sam, old = '';
+    say(o.t, 'me'); if (!o.typed) { const was = G.running; G.running = false; await wait(dur(o.t) * 1000); if (G.over) return; G.running = was; } let kind = o.k, claim = o.claim, line = o.sam, old = '';
     if (o.typed) {
       const j = await judge(o.t, beat); if (G.over) return;
       kind = j.verdict[0] === 't' ? (G.known ? 'p' : 't') : j.verdict[0]; line = j.sam_reply || 'Okay. Come fast.'; claim = j.new_claim; old = j.contradicts || ''; if (j.next_question) G.nextQ = j.next_question;
     }
     if (kind === 't') {
-      G.honest = G.known = true; G.sus = 0; G.cut = 0; G.quiet = RULES.truth.quiet; voice('sam-sigh');
+      G.honest = G.known = true; G.sus = 0; G.cut = 0; G.quiet = RULES.truth.quiet;
       await samTypes(TRUTH.sam); spend(RULES.truth.cost, 'Sam shouts'); float('The phone goes quiet', 'good'); break;
     }
     if (o.evidence && G.evidence[o.evidence]) { kind = 'r'; line = o.evidenceSam; }
@@ -69,14 +82,14 @@ export async function playBeat(beat) {
     suspect(r.sus); G.cut = Math.max(G.cut, r.cut);
     if (kind === 'p') { float('Sam believes you', 'good'); sfx('good'); }
     if (kind === 'r') { float('Risky: next task is 15% shorter', 'warn'); sfx('bad'); }
-    if (kind === 'c') { voice('sam-jhoot'); say('Caught lying. Try again.', 'note'); spend(r.cost, 'bad lie'); }
-    if (G.sus >= 100) { voice('sam-laugh'); await samTypes(CAUGHT); getCaught(); break; }
+    if (kind === 'c') { sfx('bad'); say('Caught lying. Try again.', 'note'); spend(r.cost, 'bad lie'); }
+    if (G.sus >= 100) { await samTypes(CAUGHT); getCaught(); break; }
     if (kind !== 'c') { if (claim) G.claims.push({ at: timeText(), claim }); break; }
     opts = opts.filter(x => x !== o);
   }
-  phone.classList.remove('active');
+  await wait(200); closePhone(); await wait(380);                              // the phone is gone before the task begins
 }
-export function clearPhone() { replies.replaceChildren(); phone.classList.remove('active'); }
+export function clearPhone() { answer(); replies.replaceChildren(); closePhone(); }
 
 // Two personal lines from Sam for the ending card. Shows nothing if the AI is not available.
 export async function roast(ending) {

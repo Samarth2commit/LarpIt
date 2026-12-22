@@ -5,7 +5,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const canvas = document.getElementById('gl'), host = document.getElementById('stage');
 export const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });   // kept, so the photo to Sam is never black
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
 renderer.shadowMap.enabled = true;
 export const scene = new THREE.Scene();
@@ -114,6 +114,19 @@ export function newWorld({ top = '#5bb8ea', low = '#fdeccb', fog = true, night =
 }
 export function followSun(x, z = 0) { sun.position.set(x + 7, 15, z + 10); sun.target.position.set(x, 0, z); }
 export function look(px, py, pz, tx, ty, tz) { camera.position.set(px, py, pz); camera.lookAt(tx, ty, tz); }
+// Camera shift: drag anywhere on the picture (or Q and E) to look around. view.spring pulls it back afterwards.
+export const view = { on: false, yaw: 0, pitch: 0, spring: true, drag: null, moved: 0, maxYaw: .9 };
+export function shiftable(on, spring = true, maxYaw = .9) { Object.assign(view, { on, spring, maxYaw, yaw: 0, pitch: 0, drag: null, moved: 0 }); }
+export function lookO(px, py, pz, tx, ty, tz) {
+  const x = px - tx, y = py - ty, z = pz - tz, r = Math.hypot(x, z), a = Math.atan2(x, z) + view.yaw, R = Math.hypot(r, y), e = Math.max(.08, Math.min(1.35, Math.atan2(y, r) + view.pitch));
+  look(tx + Math.sin(a) * Math.cos(e) * R, ty + Math.sin(e) * R, tz + Math.cos(a) * Math.cos(e) * R, tx, ty, tz);
+}
+host.addEventListener('pointerdown', e => { if (e.target.closest('button,input')) return; view.drag = [e.clientX, e.clientY]; view.moved = 0; });
+addEventListener('pointermove', e => {
+  if (!view.drag) return; const dx = e.clientX - view.drag[0], dy = e.clientY - view.drag[1]; view.moved += Math.hypot(dx, dy); view.drag = [e.clientX, e.clientY]; if (!view.on || view.moved < 6) return;
+  view.yaw = Math.max(-view.maxYaw, Math.min(view.maxYaw, view.yaw - dx * .006)); view.pitch = Math.max(-.45, Math.min(.5, view.pitch + dy * .004));
+});
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => (view.drag = null));
 let quake = 0; export const shake = n => { if (!calm) quake = Math.max(quake, n); };
 
 // ---------- particles ----------
@@ -130,6 +143,7 @@ export function stageUpdate(dt) {
     b.m.scale.setScalar(Math.max(.001, b.s * (1 - b.t / b.life))); if (b.t >= b.life) { b.m.removeFromParent(); bits.splice(i, 1); }
   }
   quake = Math.max(0, quake - dt * 1.2);
+  if (view.spring && !view.drag) { const k = Math.exp(-dt * 1.5); view.yaw *= k; view.pitch *= k; }
 }
 export function render() {
   const p = camera.position, x = p.x, y = p.y;

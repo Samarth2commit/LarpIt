@@ -5,17 +5,19 @@ Update this file after every prompt. Newest entry first.
 ## Now
 - Playable from start to end on localhost, fully in 3D. Open /progress.html for pictures and shortcuts.
 - Next step: a person plays it once, then the AI key, then go live (Prompt 1).
-- Waiting for the team: which GitHub repo to use, a Vercel account, the AI key, Sam's five voice clips.
+- Waiting for the team: which GitHub repo to use, a Vercel account, the AI key, nothing for sound.
 
 ## Done
 - Phase 1: playable base.
 - Phase 3: typed lies, claims memory, contradiction display, ending roast, written backup. Tested only with no key.
 - Phase 4: 3D people, vehicles, places, animated scenes, four different endings.
-- Phase 5: sound effects and mute button.
+- Phase 5: sound effects, mute button, 107 spoken lines (Sarvam, male voices), four music loops, street noise.
+- Opening film, bathroom dash, auto booking, ride and traffic films. Full-screen game with a phone that pops up.
+- New Brush, Room with wardrobe, longer Road and Run. Coloured timer. Camera can be turned by dragging (Room, Road, Run, Photo).
 
 ## Not tested
 - Real AI replies: the five test lies in Prompt 2, and speed under 3 seconds.
-- Sound was not listened to.
+- Nobody has listened to the voices, music or volume yet. Files were only checked for length, loudness and errors.
 - A real phone, Firefox and Safari. Only a 390x780 window in Chrome was checked.
 - lalit.glb with a real file. FBX is not supported.
 
@@ -26,4 +28,6 @@ Update this file after every prompt. Newest entry first.
 | Time | Who | What changed | Tested |
 |---|---|---|---|
 | 22 Dec, afternoon | Claude | Full 3D rebuild, AI Sam, scenes, sound, docs | Automated: each task won with keyboard or mouse, all four endings, 1280x720 and 390x780 |
+| 22 Dec, 3:34 PM | Claude | README, IMPLEMENTATION, PHASES and progress page brought up to date | Real mouse and keys, no shortcuts inside tasks, in three overlapping parts: opening to Room, Room (mouse only) to booking, bus to the Master ending with "Online" refused then cash |
+| 22 Dec, 3:20 PM | Claude | Opening film, voices, music, pop-up phone, new Brush, Room, Road, Run, booking, traffic, coloured timer | Real key presses: Brush, Room, Road, Photo, Run. All four endings. 1280x720 and 390x780 |
 | 1:25 PM | Claude | Phase 1 finished | Four endings, small screen |

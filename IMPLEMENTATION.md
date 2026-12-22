@@ -14,7 +14,7 @@ The first game plan left 3D out. The team changed that on 22 December 2026. Ever
 | 2 | Go live | Ready, waiting for the team | `api/health.js`, build, `.gitignore`. Needs a GitHub repo and a Vercel account |
 | 3 | AI Sam | Built, not tested with a real key | `api/sam.js`, `api/roast.js`, typed lies, claims memory, written backup |
 | 4 | 3D character and look | Done | Lalit, Sam, team, vehicles, six 3D places, animated scenes |
-| 5 | Sound | Effects done | Effects made in code, mute button. Sam's voice clips are still to record |
+| 5 | Sound | Done, nobody has listened yet | Effects made in code, 107 Sarvam voice clips, four music loops, mute button |
 | 6 | Playtest | To do | Four real players, then tune `src/data.js` |
 | 7 | Submit | To do | Video and Devpost |
 
@@ -24,12 +24,15 @@ The first game plan left 3D out. The team changed that on 22 December 2026. Ever
 main.js: order of play, countdown, pop-ups, ending card
   phone.js    chat, reply buttons, typed lies -> /api/sam, /api/roast -> Claude Haiku 5.5
   state.js    clock, suspicion, claims
+  booking.js  the auto booking app
   scenes.js   short films between tasks
   tasks/*     six playable tasks
-    props.js  vehicles, street, rooms, ground
+    bedroom.js  Lalit's room and wardrobe
+    props.js  vehicles, street, bathroom, ground
     people.js Lalit, Sam, team, faces, movement
     stage.js  renderer, lights, shapes, camera, particles
-  audio.js    sound effects, voice clips, mute
+  audio.js    sound effects, voices, music, mute
+    lines.js  every spoken line
 ```
 
 ## The 3D parts
@@ -45,12 +48,12 @@ main.js: order of play, countdown, pop-ups, ending card
 
 | Task | What is 3D | How the player acts |
 |---|---|---|
-| 1 Brush | Seen from inside the bathroom mirror. Foam flies when he goes too fast | ← and → in turn |
-| 2 Room hunt | Twelve objects on the hostel floor, including the roommate. Places change every game | Drag, then click |
+| 1 Brush | Seen from inside the bathroom mirror. Teeth turn white, foam flies when he goes too fast | Hold Space to squeeze, ← and → in turn, Space to rinse |
+| 2 Room hunt | Lalit runs around his room and searches eight places, including the roommate. Bat, shoes and keys move every game. The jersey is in the wardrobe | Arrows and Space, or click |
 | 3 Shoes | A giant shoe with mud on it | Rub, then click 1 to 6 |
-| 4 Road | Four lanes, a cow, a bus stop, shops | Arrow keys or WASD |
+| 4 Road | Six lanes, manholes, barricades, a dog, a cow, a bus stop | Arrow keys or WASD |
 | 5 Photo | A crossing seen from the auto, with a hostel bus going past. The real picture is sent to Sam | Drag or ← →, then Space or the button |
-| 6 Run | A street, a traffic jam and the ground gate | Hold →, Space to jump |
+| 6 Run | A street, a traffic jam, 17 obstacles, chai for energy and the ground gate | Hold →, Space to jump, ↓ to slide, C for the camera |
 
 ## How AI Sam works
 
@@ -73,5 +76,5 @@ Safety: the key stays on the server, replies are limited to 200 characters, clai
 1. Someone plays the whole game once and says what feels wrong.
 2. Add the AI key to `.env.local` and run the five test lies from Prompt 2.
 3. Put it online (Prompt 1), then test on a real phone.
-4. Record Sam's five voice clips.
+4. Listen to every voice and the music, and set the volume in `src/audio.js` if needed.
 5. Playtest with four people and tune the numbers. The game is probably still too easy.

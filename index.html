@@ -9,28 +9,33 @@
 <link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
-<div id="app">
-  <main id="stage">
-    <canvas id="gl"></canvas>
-    <div id="taskLayer"></div>
-    <header id="hud" hidden>
-      <div id="clock">10:30</div>
-      <div id="sus"><img id="face" alt="Sam's mood"><div class="meter"><i id="susBar"></i></div><small>Sam's suspicion</small></div>
-    </header>
-    <div id="task" hidden><strong id="verb"></strong><span id="hint"></span><div class="meter"><i id="timeBar"></i></div></div>
-    <div id="pad"></div>
-    <button id="mute"></button>
-    <div id="caption" hidden></div>
-    <div id="spam" hidden></div>
-    <div id="floats"></div>
-    <div id="card" hidden></div>
-  </main>
-  <aside id="phone">
-    <div id="phoneHead"><img id="phoneFace" alt=""><b>Sam</b><span id="phoneStatus">online</span></div>
+<main id="stage">
+  <canvas id="gl"></canvas>
+  <div id="taskLayer"></div>
+  <header id="hud" hidden>
+    <div id="clock">10:30</div>
+    <div id="sus"><img id="face" alt="Sam's mood"></div>
+  </header>
+  <div id="task" hidden><strong id="verb"></strong><span id="hint"></span></div>
+  <div id="timer" hidden>
+    <svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34"/><circle id="ring" cx="40" cy="40" r="34" pathLength="100"/></svg>
+    <b id="secs"></b><small id="light"></small>
+  </div>
+  <div id="pad"></div>
+  <div id="caption" hidden></div>
+  <button id="skip" hidden>Skip ›</button>
+  <button id="mute"></button>
+  <div id="spam" hidden></div>
+  <div id="floats"></div>
+  <aside id="phone" inert>
+    <div id="phoneHead"><img id="phoneFace" alt=""><b id="phoneName">Sam</b><span id="phoneStatus">online</span></div>
+    <div id="call" hidden></div>
+    <div id="app" hidden></div>
     <div id="chat" aria-live="polite"></div>
     <div id="replies"></div>
   </aside>
-</div>
+  <div id="card" hidden></div>
+</main>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>

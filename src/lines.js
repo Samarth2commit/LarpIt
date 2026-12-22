@@ -1,0 +1,56 @@
+// Every spoken line. Key = the text on screen, value = [speaker, what the voice says].
+// After changing a line, run: node --env-file=.env scripts/voices.mjs   (needs a Sarvam key; only new lines are made)
+export const LINES = {
+  // the evening before, at the chai club
+  'Kal cricket? 10:30 sharp, ground pe.': ['sam', 'कल cricket? साढ़े दस बजे sharp, ground पे!'],
+  'Pakka bhai! Main toh 10 baje hi aa jaunga.': ['lalit', 'पक्का भाई! मैं तो दस बजे ही आ जाऊँगा!'],
+  'Tu? Last time "5 minutes" bola tha. Match khatam ho gaya tha.': ['sam', 'तू? Last time five minutes बोला था, match ख़तम हो गया था!'],
+  'Arre, woh toh traffic tha yaar!': ['lalit', 'अरे, वो तो traffic था यार!'],
+  'Traffic? Tu bed pe tha. Fan ki awaaz aa rahi thi.': ['sam', 'Traffic? तू bed पे था! Fan की आवाज़ आ रही थी!'],
+  'Kal pakka. Chai ki kasam.': ['lalit', 'कल पक्का। चाय की क़सम!'],
+  'Late aaya toh umpire banega. Samjha?': ['sam', 'Late आया, तो umpire बनेगा! समझा?'],
+  // waking up
+  'Lalit! Sab aa gaye. Kahan hai tu?!': ['sam', 'ललित! सब आ गए! कहाँ है तू?!'],
+  "Haan haan… I'm on the way, bhai…": ['lalit', 'हाँ हाँ... I am on the way, भाई...'],
+  '10:30?! Mar gaya!': ['lalit', 'साढ़े दस?! अरे, मर गया!'],
+  'Brush, kapde, bat, shoes… jaldi, jaldi!': ['lalit', 'Brush, कपड़े, bat, shoes... जल्दी, जल्दी!'],
+  'Aaah. Fresh!': ['lalit', 'आह! Fresh!'],
+  // the room
+  'Bat kahan hai? Shoes? Keys?!': ['lalit', 'Bat कहाँ है? Shoes? Keys?!'],
+  'Bat mil gaya!': ['lalit', 'Bat मिल गया!'], 'Shoes! Itne gande?': ['lalit', 'Shoes! इतने गंदे?!'], 'Keys! Finally.': ['lalit', 'Keys! Finally!'],
+  'Yahan kuch nahi hai.': ['lalit', 'यहाँ कुछ नहीं है।'], 'Pizza? Kab ka hai yeh?': ['lalit', 'Pizza? कब का है ये?'],
+  'Sone de yaar…': ['mate', 'सोने दे यार...'], 'Blue jersey. Number 5. Kahan hai?': ['lalit', 'Blue jersey, number five... कहाँ है?'],
+  'Yeh nahi.': ['lalit', 'ये नहीं!'], 'Number 5! Mil gayi!': ['lalit', 'Number five! मिल गई!'],
+  // the road, the bus, the auto
+  'Arre bhai, dekh ke!': ['lalit', 'अरे भाई, देख के!'], 'Madam, side please!': ['lalit', 'Madam, side please!'],
+  'Bhaiya, ruko! RUKO!': ['lalit', 'भैया, रुको! रुको!'], 'Shit! Bus gayi yaar…': ['lalit', 'Shit! Bus गई यार...'], 'Koi na. Auto book karta hoon.': ['lalit', 'कोई ना, auto book करता हूँ।'],
+  'Driver cancelled? Seriously?!': ['lalit', 'Driver cancelled? Seriously?!'], 'Haan bhaiya, cash ya online?': ['driver', 'हाँ भैया, cash या online?'],
+  'Online? Phir rehne do.': ['driver', 'Online? फिर रहने दो।'], 'Cash! Bas jaldi aao!': ['lalit', 'Cash! बस जल्दी आओ!'], 'Theek hai, aa raha hoon.': ['driver', 'ठीक है, आ रहा हूँ।'],
+  'Cricket ground? Baitho!': ['driver', 'Cricket ground? बैठो!'], 'Chalo. Ab jhooth sach ho gaya.': ['lalit', 'चलो, अब झूठ सच हो गया!'],
+  'Aaj toh full jam hai, bhaiya.': ['driver', 'आज तो full jam है भैया।'], 'Kitna time lagega?': ['lalit', 'कितना time लगेगा?'], 'Bas, 5 minute.': ['driver', 'बस, पाँच minute!'],
+  'Yeh toh MERA dialogue hai!': ['lalit', 'ये तो मेरा dialogue है!'], 'Rehne do. Main bhaag ke jaata hoon!': ['lalit', 'रहने दो! मैं भाग के जाता हूँ!'],
+  'Side, side, side!': ['lalit', 'Side, side, side!'], 'Saans… lene do!': ['lalit', 'साँस... लेने दो!'], 'Bas, pahunch gaya!': ['lalit', 'बस, पहुँच गया!'],
+  // Sam on the phone
+  'Tune bola "on the way". Kidhar hai exactly?': ['sam', 'तूने बोला on the way. किधर है exactly?'], 'Hmm. Okay. Come fast.': ['sam', 'Hmm. Okay, जल्दी आ!'], '5 minutes. I am counting.': ['sam', 'Five minutes! मैं count कर रहा हूँ!'], 'I am standing at the ground, genius.': ['sam', 'मैं ground पे ही खड़ा हूँ, genius!'],
+  'Why can I hear water behind you?': ['sam', 'ये पीछे पानी की आवाज़ क्यों आ रही है?'], 'Bring me one also.': ['sam', 'मेरे लिए भी एक चाय ले आना।'], 'Raining? I am in full sun, bro.': ['sam', 'बारिश? भाई, यहाँ तो full धूप है!'], 'In an AUTO?': ['sam', 'Auto में?!'],
+  'Your roommate says you are in the room.': ['sam', 'तेरा roommate बोल रहा है, तू room में है!'], 'He is half asleep anyway. Fine.': ['sam', 'वो तो वैसे भी नींद में रहता है। ठीक है।'], 'He sounded very awake.': ['sam', 'बहुत जागा हुआ लग रहा था वो!'], 'I am on a call with him RIGHT NOW.': ['sam', 'मैं अभी उसी के साथ call पे हूँ!'],
+  'Send live location. Now.': ['sam', 'Live location भेज! अभी!'], 'Always 4% with you.': ['sam', 'तेरा हमेशा four percent ही होता है!'], 'Very convenient.': ['sam', 'वाह! बहुत convenient है!'], "The pin says BOYS' HOSTEL.": ['sam', 'Location तो Boys Hostel दिखा रही है!'],
+  'Pick up! Show me the auto.': ['sam', 'Video call उठा! Auto दिखा मुझे!'], 'Okay okay, I saw an auto. Send a photo of where you are.': ['sam', 'Okay okay, auto दिखा। अब photo भेज, कहाँ है तू!'], 'Why is there TOOTHPASTE on your face? Send a photo of where you are.': ['sam', 'तेरे मुँह पे toothpaste क्यों है?! Photo भेज, कहाँ है तू!'], 'Then send a photo.': ['sam', 'तो फिर photo भेज!'], 'That is an auto seat behind you.': ['sam', 'पीछे तो auto की seat दिख रही है!'],
+  'Toss is done. Where EXACTLY?': ['sam', 'Toss हो गया! Exactly कहाँ है तू?'], 'Finally something I believe.': ['sam', 'चल, ये मान सकता हूँ!'], 'Your 2 minutes or real 2 minutes?': ['sam', 'तेरे वाले two minutes, या असली वाले?'], 'WHAT bike? You were in an auto.': ['sam', 'कौन सी bike?! तू तो auto में था!'],
+  'How far now? Truth only.': ['sam', 'अब कितना दूर है? सच बोलना!'], 'Okay. Run.': ['sam', 'ठीक है, भाग!'], 'Not this again.': ['sam', 'फिर से शुरू हो गया!'], 'We JUST talked about this.': ['sam', 'अभी तो बात हुई थी इसपे!'],
+  'You WHAT?!': ['sam', 'क्या?! सो रहा था?!'], '…okay. Thanks for saying it. Come fast, I will hold a spot.': ['sam', 'चल ठीक है। सच बोला, अच्छा लगा। जल्दी आ, तेरी जगह रखता हूँ।'],
+  "STOP. You just woke up, didn't you?": ['sam', 'रुक! तू अभी सो के उठा है ना?!'], 'Now EVERYONE is laughing. Come fast.': ['sam', 'अब सब हँस रहे हैं। जल्दी आ!'],
+  'Good. A real one for once.': ['sam', 'बढ़िया! पहली बार असली photo!'], 'Bro. It says HOSTEL in the photo.': ['sam', 'भाई! Photo में hostel लिखा है!'], 'Oh, you really are near. Hurry!': ['sam', 'अरे, तू तो सच में पास है! जल्दी आ!'], 'That could be anywhere…': ['sam', 'ये तो कहीं भी हो सकता है...'],
+  // Lalit's replies
+  'Just got in an auto. Traffic looks bad.': ['lalit', 'अभी auto में बैठा हूँ, traffic बहुत है!'], 'In the auto, 5 minutes!': ['lalit', 'Auto में हूँ, बस five minutes!'], "I'm at the ground. Where are YOU?": ['lalit', 'मैं तो ground पे हूँ, तू कहाँ है?'],
+  "We stopped at a tea stall. He's washing glasses.": ['lalit', 'चाय की दुकान पे रुके हैं, वो glass धो रहा है!'], "It's raining here.": ['lalit', 'यहाँ बारिश हो रही है!'], "I'm just washing my face.": ['lalit', 'बस, मुँह धो रहा हूँ!'],
+  'He saw my old kit bag. I took the new one.': ['lalit', 'उसने पुराना kit bag देखा होगा, मैं नया वाला लाया हूँ!'], "Ignore him, he's half asleep.": ['lalit', 'उसको छोड़, वो नींद में है!'], 'Impossible. He went home yesterday.': ['lalit', 'Impossible! वो तो कल घर चला गया!'],
+  'Battery is 4%. It will die. Just call me.': ['lalit', 'Battery four percent है, बंद हो जाएगा!'], "GPS isn't working, bro.": ['lalit', 'GPS नहीं चल रहा, bro!'],
+  "I'm already inside the ground, look!": ['lalit', 'मैं तो ground के अंदर हूँ, देख!'], "Stuck in a jam near the ground. I'm running!": ['lalit', 'Ground के पास jam में फँसा हूँ, भाग रहा हूँ!'], '2 minutes!': ['lalit', 'बस, two minutes!'], 'Just parking my bike.': ['lalit', 'बस, bike park कर रहा हूँ!'],
+  'Not close yet, but moving fast. Sorry.': ['lalit', 'अभी थोड़ा दूर हूँ, पर जल्दी आ रहा हूँ। Sorry!'], '5 minutes!': ['lalit', 'Five minutes!'], "I'm already there!": ['lalit', 'मैं पहुँच गया!'],
+  'Tell the truth: "I overslept. I\'m coming."': ['lalit', 'सच बोलूँ? मैं सो गया था यार। आ रहा हूँ।'], 'Coming bro!': ['lalit', 'आ रहा हूँ bro!'],
+  // the ground
+  'Aa gaya! Respect.': ['sam', 'अरे, आ गया! Respect!'], 'Late, but honest. Batting teri.': ['sam', 'Late, but honest! चल, batting तेरी!'], '"5 MINUTES" aa gaya!': ['sam', 'Five minutes आ गया! Five minutes!'], 'Match started. Paani la, umpire.': ['sam', 'Match शुरू हो गया! पानी ला, umpire!'],
+  'Bro, you left your alarm ringing.': ['mate', 'Bro! तेरा alarm अभी तक बज रहा है!'],
+  'From tomorrow, no more larping.': ['lalit', 'कल से, no more larping!'], 'Tomorrow, 7 AM?': ['sam', 'कल, सुबह सात बजे?'], "I'm already awake.": ['lalit', 'मैं तो already जागा हुआ हूँ!'],
+};

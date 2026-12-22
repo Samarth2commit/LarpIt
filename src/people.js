@@ -37,24 +37,34 @@ export function person({ skin = 0xb97a50, shirt = 0x2463b0, trim = 0xffd257, pan
   }
   [...JOINTS.map(n => J[n]), ...eyes, ...brows, ...Object.values(mouth)].forEach(bake);
   const rig = {
-    root, J, clip: 'idle', speed: 1, t: Math.random() * 9, blink: 2, mood: '', fresh: true,
+    root, J, clip: 'idle', speed: 1, t: Math.random() * 9, blink: 2, mood: '', fresh: true, talkFor: 0, reach: null,
     face(mood) {
       if (this.mood === mood) return this; this.mood = mood;
       const [tilt, y, mo] = { happy: [0, .365, 'smile'], calm: [0, .36, 'flat'], sad: [-.3, .365, 'frown'], cross: [.35, .345, 'flat'], angry: [.55, .33, 'frown'], shout: [.55, .335, 'open'], shock: [-.15, .4, 'open'], foam: [0, .37, 'foam'], sleep: [-.1, .35, 'flat'] }[mood];
-      brows.forEach((b, i) => { b.rotation.z = (i ? 1 : -1) * tilt; b.position.y = y; }); for (const n in mouth) mouth[n].visible = n === mo; return this;
+      brows.forEach((b, i) => { b.rotation.z = (i ? 1 : -1) * tilt; b.position.y = y; }); this.mouth = mo; for (const n in mouth) mouth[n].visible = n === mo; return this;
     },
+    talk(sec) { this.talkFor = sec; return this; },
     play(name, speed = 1) { this.speed = speed; if (this.clip !== name) { this.clip = name; this.t = 0; } return this; },
     update(dt) {
       this.t += dt * this.speed; const p = (CLIPS[this.clip] || CLIPS.idle)(this.t), k = this.fresh ? 1 : 1 - Math.exp(-dt * 20); this.fresh = false;
       for (const n of JOINTS) { const r = J[n].rotation, q = p[n] || [0, 0, 0]; r.x += (q[0] - r.x) * k; r.y += ((q[1] || 0) - r.y) * k; r.z += ((q[2] || 0) - r.z) * k; }
       hips.position.y += (.64 + (p.lift || 0) - hips.position.y) * k;
       this.blink -= dt; if (this.blink < -.12) this.blink = 1.5 + Math.random() * 3;
+      if (this.talkFor > 0) { this.talkFor -= dt; const o = this.talkFor > 0 && S(this.t * 23) + S(this.t * 13) > -.3; for (const n in mouth) mouth[n].visible = n === (o ? 'open' : this.mouth === 'open' ? 'flat' : this.mouth); if (this.talkFor <= 0) for (const n in mouth) mouth[n].visible = n === this.mouth; }
+      if (this.reach) solveArm(J, this.reach);
       eyes.forEach(e => (e.scale.y = this.mood === 'sleep' ? .12 : this.mood === 'shock' ? 1.3 : this.blink < 0 ? .12 : 1));
     },
   };
   return rig.face('happy');
 }
 
+// Bends his right arm so that the hand lands exactly on a point in the world.
+const Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), A = new THREE.Vector3(), B = new THREE.Vector3();
+function solveArm(J, target) {
+  J.chest.updateWorldMatrix(true, false); A.copy(target); J.chest.worldToLocal(A).sub(J.ar.position); const d = Math.min(.49, Math.max(.08, A.length())); A.normalize();
+  const bend = Math.PI - Math.acos((.125 - d * d) / .125); B.set(0, -.25 - .25 * C(bend), .25 * S(bend)).normalize();
+  J.ar.quaternion.setFromUnitVectors(B, A).premultiply(Q2.setFromAxisAngle(A, -.9)); J.er.quaternion.copy(Q.setFromAxisAngle(B.set(1, 0, 0), -bend));
+}
 const stride = (t, f, a, bend) => {
   const k = S(t * f), c = C(t * f);
   return { ll: [-k * a], lr: [k * a], kl: [.15 + bend * pos(c)], kr: [.15 + bend * pos(-c)], al: [k * a, 0, .12], ar: [-k * a, 0, -.12], lift: Math.abs(c) * .045 * a };
@@ -75,6 +85,17 @@ const CLIPS = {
   point: t => ({ ar: [-1.45 + S(t * 7) * .06, 0, 0], al: [0, 0, .5], el: [-1.7], chest: [-.05 + S(t * 14) * .03] }),
   laugh: t => ({ chest: [.3 + S(t * 16) * .07], head: [-.35 + S(t * 16) * .08], al: [-.7, 0, -.35], ar: [-.7, 0, .35], el: [-1.4], er: [-1.4], lift: S(t * 16) * .012 }),
   carry: t => ({ ...stride(t, 6, .35, .4), al: [0, 0, .2], ar: [0, 0, -.2], el: [-.1], er: [-.1], chest: [.18], head: [.1] }),
+  // seated at the chai club: talk with one hand, sip with the other
+  chai: t => { const sip = pos(S(t * .9)) ** 6; return { ll: [-1.5, 0, .12], lr: [-1.5, 0, -.12], kl: [1.45], kr: [1.45], ar: [-.75 - sip * .5, 0, -.1 + sip * .25], er: [-.9 - sip * 1.1], al: [-.55 + S(t * 3) * .1, 0, .2], el: [-.7], chest: [.06 + S(t * 2) * .02], head: [-sip * .15, S(t * .7) * .1] }; },
+  chat: t => ({ ll: [-1.5, 0, .12], lr: [-1.5, 0, -.12], kl: [1.45], kr: [1.45], ar: [-.75, 0, -.1], er: [-.9], al: [-1.1 + S(t * 6) * .25, 0, .35 + S(t * 4.2) * .2], el: [-.9 + S(t * 6) * .3], chest: [.12 + S(t * 6) * .03], head: [S(t * 6) * .06, S(t * 2.2) * .12] }),
+  drive: t => ({ ll: [-1.5, 0, .1], lr: [-1.5, 0, -.1], kl: [1.4], kr: [1.4], al: [-1.15, 0, .12], ar: [-1.15 + S(t * 5) * .03, 0, -.12], el: [-.35], er: [-.35], head: [0, S(t * .6) * .15] }),
+  callbed: t => ({ al: [-.4, 0, .5], ar: [-.3, 0, -.9], er: [-2.3, 0, .5], ll: [-.25, 0, .2], kl: [.6], chest: [S(t * 2) * .02], head: [0, .25] }),
+  flop: t => ({ al: [0, 0, 2.4], ar: [0, 0, -2.2], ll: [S(t * 11) * .25], lr: [-S(t * 11) * .25], kl: [.35 + .3 * pos(S(t * 11))], kr: [.35 + .3 * pos(-S(t * 11))], head: [-.45] }),
+  scramble: t => ({ ...stride(t, 17, 1.05, 1.4), al: [-1.5 + S(t * 17) * .8, 0, .3], ar: [-1.5 - S(t * 17) * .8, 0, -.3], el: [-.4], er: [-.4], chest: [.6, S(t * 17) * .2], head: [-.45], lift: -.12 + Math.abs(S(t * 17)) * .07 }),
+  search: t => ({ chest: [.85 + S(t * 9) * .06, S(t * 7) * .16], head: [-.1, S(t * 7) * .3], al: [-1.35 + S(t * 15) * .45, 0, .1], ar: [-1.35 - S(t * 15) * .45, 0, -.1], el: [-.5], er: [-.5], ll: [-.35], lr: [-.35], kl: [.55], kr: [.55], lift: -.05 }),
+  show: t => ({ ar: [0, 0, -2.85 + S(t * 6) * .06], er: [0], al: [0, 0, .5], el: [-1.6], head: [-.25, -.25], lift: Math.abs(S(t * 7)) * .05 }),
+  slide: () => ({ ll: [-1.45, 0, .1], lr: [-1.2], kl: [.15], kr: [.9], al: [.7, 0, .5], ar: [-.7, 0, -.4], el: [-.4], er: [-.4], chest: [-.55], head: [.45], lift: -.4 }),
+  mirror: t => ({ al: [-.62, 0, .3], el: [-.5], ar: [0, 0, -.14], er: [-.25], chest: [.05], head: [S(t * 2) * .02, 0, S(t * 1.6) * .03] }),
   phone: t => ({ ar: [-.9, 0, -.5], er: [-2.1], al: [0, 0, .5], el: [-1.6], head: [S(t * 5) * .05, S(t * 1.3) * .15, .1] }),
 };
 
@@ -86,26 +107,27 @@ export const LOOKS = {
   mate: { shirt: 0x8b4fa8, skin: 0xc68a5e, pants: 0xb9ad98, style: 'neat', trim: 0xffffff },
   a: { shirt: 0xe5a52a, skin: 0x8a5637, style: 'neat', trim: 0xffffff }, b: { shirt: 0x2c8a55, skin: 0xc68a5e, trim: 0xffffff },
   c: { shirt: 0xe26d8f, skin: 0xb0754c, style: 'bun', trim: 0xffffff }, d: { shirt: 0x3fa7b5, skin: 0xa56a44, cap: 0x23443a, trim: 0xffffff },
+  driver: { shirt: 0xb8935a, skin: 0x8a5637, style: 'neat', trim: 0xa07c48, pants: 0x6b5638 },
 };
 export function updatePeople(dt) { lalit.update(dt); folk.forEach(p => p.update(dt)); }
 
 // ---------- Lalit ----------
-const rig = person({ num: '5' }, null), root = new THREE.Group(); root.add(rig.root); scene.add(root);
-const brush = live(group(rig.J.hr)); box(.26, .025, .02, 0x3fa7b5, .07, -.02, 0, brush); box(.07, .02, .05, 0xffffff, .17, -.02, .025, brush); brush.visible = false;
+const kit = person({ num: '5' }, null), night = person({ shirt: 0x9ed0c4, trim: 0xffffff, pants: 0x7fb3c9, shoe: 0xb97a50 }, null), root = new THREE.Group(); root.add(kit.root, night.root); scene.add(root); night.root.visible = false; let custom = false;
 export const lalit = {
-  root, rig, clip: 'idle', mixer: null, actions: {}, current: null,
-  face(m) { rig.face(m); }, hold(on) { brush.visible = on; },
+  root, rig: kit, clip: 'idle', mixer: null, actions: {}, current: null,
+  wear(name) { const m = this.rig.mood; this.rig = name === 'pyjama' ? night : kit; kit.root.visible = !custom && this.rig === kit; night.root.visible = !custom && this.rig === night; this.rig.fresh = true; this.rig.clip = ''; this.rig.face(m); this.rig.play(this.clip); },
+  face(m) { this.rig.face(m); }, talk(s) { this.rig.talk(s); },
   play(name, speed = 1) {
-    rig.play(name, speed); const same = this.clip === name; this.clip = name; if (!this.mixer) return;
+    this.rig.play(name, speed); const same = this.clip === name; this.clip = name; if (!this.mixer) return;
     if (same && this.current) { this.current.timeScale = speed; return; }
     const want = { walk: ['walk', 'run'], tired: ['walk', 'run'], hail: ['run'], run: ['run', 'walk'], jump: ['jump', 'run'], fall: ['fall', 'idle'], brush: ['brush', 'idle'], cheer: ['cheer', 'celebrat', 'victory', 'jump', 'idle'], carry: ['walk'] }[name] || [name, 'idle'];
     const key = want.map(w => Object.keys(this.actions).find(k => k.includes(w))).find(Boolean) || Object.keys(this.actions)[0], next = this.actions[key]; if (!next) return;
     next.setLoop(/jump|fall/.test(name) ? THREE.LoopOnce : THREE.LoopRepeat); next.clampWhenFinished = true;
     if (next !== this.current) { next.reset().fadeIn(.15).play(); this.current?.fadeOut(.15); this.current = next; } next.timeScale = speed;
   },
-  update(dt) { rig.update(dt); this.mixer?.update(dt); },
+  update(dt) { this.rig.update(dt); this.mixer?.update(dt); },
 };
-onNewWorld(() => { folk.length = 0; root.position.set(0, 0, 0); root.rotation.set(0, 0, 0); root.scale.set(1, 1, 1); root.visible = true; rig.fresh = true; lalit.play('idle'); lalit.face('happy'); lalit.hold(false); });
+onNewWorld(() => { folk.length = 0; root.position.set(0, 0, 0); root.rotation.set(0, 0, 0, 'XYZ'); root.scale.set(1, 1, 1); root.visible = true; for (const r of [kit, night]) { r.fresh = true; r.reach = null; r.talkFor = 0; } lalit.play('idle'); lalit.face('happy'); });
 
 // Optional: put your own character at public/models/lalit.glb and it replaces the built-in one.
 (async () => {
@@ -116,7 +138,7 @@ onNewWorld(() => { folk.length = 0; root.position.set(0, 0, 0); root.rotation.se
     console.info('lalit.glb clips:', animations.map(a => a.name));
     const b = new THREE.Box3().setFromObject(m), k = 1.75 / (b.max.y - b.min.y); m.scale.multiplyScalar(k); m.position.y -= b.min.y * k;
     m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
-    rig.root.visible = false; root.add(m);
+    custom = true; kit.root.visible = night.root.visible = false; root.add(m);
     if (animations.length) { lalit.mixer = new THREE.AnimationMixer(m); animations.forEach(a => (lalit.actions[a.name.toLowerCase()] = lalit.mixer.clipAction(a))); }
     const c = lalit.clip; lalit.clip = ''; lalit.play(c);
   } catch (e) { console.warn('Could not load lalit.glb, keeping the built-in Lalit', e); }

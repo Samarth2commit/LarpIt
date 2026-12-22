@@ -1,27 +1,28 @@
 // All numbers, lies and endings live here, so balance and jokes can change without touching game code.
 export const RULES = {
-  total: 240, secPerMin: 8,               // 10:30 -> 11:00, one game minute = 8 real seconds
+  total: 360, secPerMin: 12,              // 10:30 -> 11:00, one game minute = 12 real seconds
   perfect: { sus: -10, cut: 0 },
   risky: { sus: 20, cut: 0.15 },
-  critical: { sus: 25, cut: 0.25, cost: 8 },
-  truth: { cost: 16, quiet: 2 },
-  caught: { cost: 24, quiet: 1, cut: 0.25 },
-  timeout: 8,
+  critical: { sus: 25, cut: 0.25, cost: 12 },
+  truth: { cost: 24, quiet: 2 },
+  caught: { cost: 36, quiet: 1, cut: 0.25 },
+  timeout: 12, ignore: 5,                 // ignore = suspicion for not answering a pop-up
   extraAt: [40, 70],                      // suspicion levels that add an interruption
 };
 
+// limit = seconds for the task, par = seconds a quick player needs (used for the colour of the clock)
 export const TASKS = [
-  { id: 'brush', verb: 'SCRUB!', hint: 'Alternate ← and →', limit: 18 },
-  { id: 'room', verb: 'FIND!', hint: 'Drag the mess aside. Click your jersey, bat, shoes and keys', limit: 45 },
-  { id: 'shoes', verb: 'CLEAN! LACE!', hint: 'Rub off the mud, then click the holes in order', limit: 26 },
-  { id: 'road', verb: 'CROSS!', hint: 'Arrow keys or WASD. Reach the bus stop', limit: 36 },
-  { id: 'photo', verb: 'FAKE IT!', hint: 'Drag to aim. Get the ground in, keep the hostel out', limit: 26 },
-  { id: 'run', verb: 'RUN!', hint: 'Hold → to sprint, let go to breathe, Space to jump', limit: 36 },
+  { id: 'brush', verb: 'BRUSH', hint: 'Hold Space, let go in the green', limit: 32, par: 18 },
+  { id: 'room', verb: 'FIND YOUR KIT', hint: 'Move: arrows or click · Search: Space · Look: drag', limit: 85, par: 48 },
+  { id: 'shoes', verb: 'CLEAN AND LACE', hint: 'Rub off the mud, then click 1 to 6', limit: 32, par: 20 },
+  { id: 'road', verb: 'CROSS THE ROAD', hint: 'Arrows or WASD. Reach the bus stop', limit: 55, par: 26 },
+  { id: 'photo', verb: 'FAKE THE PHOTO', hint: 'Drag or ← → to turn · Space to click', limit: 32, par: 15 },
+  { id: 'run', verb: 'RUN!', hint: 'Hold → · Space jump · ↓ slide · C camera', limit: 75, par: 48 },
 ];
 
 // k: p = perfect, r = risky, c = critical. claim = what Sam will remember.
 export const BEATS = [
-  { kind: 'Phone call', facts: ["Sam is standing at the ground", "Everyone else has already reached", "The session started at 10:30"], ask: ['Kidhar hai? Everyone is here.'], replies: [
+  { kind: 'Phone call', facts: ["Sam is standing at the ground", "Everyone else has already reached", "The session started at 10:30"], ask: ['Tune bola "on the way". Kidhar hai exactly?'], replies: [
     { k: 'p', t: 'Just got in an auto. Traffic looks bad.', claim: 'in an auto, bad traffic', sam: 'Hmm. Okay. Come fast.' },
     { k: 'r', t: 'In the auto, 5 minutes!', claim: 'in an auto, 5 minutes away', sam: '5 minutes. I am counting.' },
     { k: 'c', t: "I'm at the ground. Where are YOU?", sam: 'I am standing at the ground, genius.' } ] },
@@ -37,7 +38,7 @@ export const BEATS = [
     { k: 'p', t: 'Battery is 4%. It will die. Just call me.', claim: 'battery is 4%', sam: 'Always 4% with you.' },
     { k: 'r', t: "GPS isn't working, bro.", claim: 'GPS is broken', sam: 'Very convenient.' },
     { k: 'c', t: '📍 Sharing live location', sam: 'The pin says BOYS\' HOSTEL.' } ] },
-  { kind: 'Video call', facts: ["Sam wants to see the auto on a video call", "Sam is standing at the ground and Lalit is not there"], ask: ['📹 Video call. Show me the auto.'], replies: [
+  { kind: 'Video call', facts: ["Sam wants to see the auto on a video call", "Sam is standing at the ground and Lalit is not there"], ask: ['Pick up! Show me the auto.'], replies: [
     { k: 'p', t: 'Answer, show the auto for 2 seconds, "battery!"', claim: 'showed the auto on video', sam: 'Okay okay, I saw an auto. Send a photo of where you are.',
       evidence: 'brush', evidenceSam: 'Why is there TOOTHPASTE on your face? Send a photo of where you are.' },
     { k: 'r', t: 'Reject the call. "Network issue."', claim: 'network is bad', sam: 'Then send a photo.' },
@@ -67,3 +68,6 @@ export const ENDINGS = {
 
 // Sam's lines when the AI is slow or switched off.
 export const BACKUP = ['Hmm. That sounds made up, but okay.', 'I am writing this one down.', 'Interesting story. I will check it.', 'Sure, sure. And I am Sachin.', 'Every day a new story with you.'];
+
+// What Sam says when Lalit reaches the ground.
+export const GREET = { master: 'Aa gaya! Respect.', honest: 'Late, but honest. Batting teri.', caught: '"5 MINUTES" aa gaya!', late: 'Match started. Paani la, umpire.' };

@@ -1,62 +1,95 @@
-// Task 2. Drag the mess aside with the mouse or a finger, then click the four things.
+// Task 2. Lalit runs around his real room, searches real places, and picks his jersey from the wardrobe.
 import * as THREE from 'three';
-import { box, ball, cyl, dome, ring, pill, ext, group, live, bake, still, sign, newWorld, look, camera, aim, puff, glow } from '../stage.js';
+import { look, lookO, camera, shiftable, view, aim, toScreen, puff, group, live, box, bake, glow, ball, ring, ext, cyl, sign } from '../stage.js';
+import { bedroom, WALLS, SHIRTS } from '../bedroom.js';
+import { bat } from '../props.js';
 import { lalit } from '../people.js';
-import { sfx } from '../audio.js';
-
-const JUNK = {
-  Blanket(g) { ball(.62, 0x6d5bb0, 0, .2, 0, g, 1.05, .5, .9); ball(.42, 0x7f6cc4, .25, .33, .1, g, 1, .5, .9); ball(.36, 0x5e4d9e, -.3, .3, -.12, g, 1, .55, 1); },
-  Pillow(g) { box(1.25, .3, .95, 0xf4efe4, 0, .24, 0, g); box(.9, .34, .6, 0xffffff, 0, .25, 0, g); box(1.27, .06, .97, 0x4f86a8, 0, .24, 0, g); },
-  Laundry(g) { [[0, .18, 0, 0xd8604a], [.33, .15, .16, 0xf2c230], [-.33, .16, -.1, 0x3fa7b5], [.06, .38, .05, 0xffffff], [-.12, .2, .32, 0x8b4fa8], [.22, .18, -.3, 0x2c8a55]].forEach(([x, y, z, c]) => ball(.34, c, x, y, z, g, 1.15, .6, 1)); },
-  Books(g) { [[0x8a5a2b, 0], [0x2463b0, .1], [0xd8402f, -.08], [0xe5a52a, .05]].forEach(([c, r], i) => { const b = group(g); b.position.y = .1 + i * .15; b.rotation.y = r * 3; box(1.1 - i * .06, .14, .85, c, 0, 0, 0, b); box(1.06 - i * .06, .09, .82, 0xfffaf0, .04, 0, .01, b); }); },
-  Towel(g) { for (let i = 0; i < 6; i++) box(.2, .24, .95, i % 2 ? 0xffffff : 0x2f8277, -.5 + i * .2, .16, 0, g); box(1.1, .2, .5, 0x3a9a8d, 0, .34, 0, g); },
-  Bag(g) { box(1.05, .6, .8, 0x3f4a57, 0, .34, 0, g); box(.7, .34, .2, 0x566474, 0, .28, .42, g); box(1.07, .07, .3, 0xe5892a, 0, .5, 0, g); ring(.2, .035, 0x2b333d, 0, .68, 0, g, Math.PI); },
-  Bucket(g) { cyl(.5, .58, .75, 0xd8402f, 0, .38, 0, g, 22); cyl(.59, .59, .08, 0xb5321f, 0, .06, 0, g, 22); ring(.42, .02, 0xdfe6ea, 0, .5, .3, g, Math.PI); },
-  Hoodie(g) { box(.95, .26, .85, 0x51713a, 0, .18, 0, g); ball(.32, 0x5e8245, 0, .3, -.3, g, 1.2, .6, .8); pill(.13, .6, 0x51713a, .52, .16, .1, g).rotation.x = 1.2; pill(.13, .6, 0x51713a, -.52, .16, .1, g).rotation.x = 1.3; },
-  Pizza(g) { box(1.15, .16, 1.15, 0xc99a5b, 0, .1, 0, g); box(1.16, .03, 1.16, 0xe9d2a4, 0, .19, 0, g); cyl(.36, .36, .02, 0xd8402f, 0, .215, 0, g, 24); cyl(.28, .28, .025, 0xf2c230, 0, .217, 0, g, 24); for (const [x, z] of [[.1, .1], [-.12, .04], [.02, -.13]]) cyl(.06, .06, .03, 0xb5321f, x, .22, z, g, 10); },
-  Bedsheet(g) { ball(.58, 0xe26d8f, 0, .16, 0, g, 1.1, .45, .95); ball(.35, 0xf08fab, .3, .26, -.15, g, 1, .55, 1); for (let i = 0; i < 5; i++) ball(.05, 0xffffff, -.35 + i * .17, .4 - Math.abs(i - 2) * .03, .15, g); },
-  Helmet(g) { dome(.55, 0x24508a, 0, .08, 0, g, .56); cyl(.4, .4, .05, 0x24508a, 0, .16, .42, g, 20); for (let i = 0; i < 3; i++) ring(.46, .02, 0xdfe6ea, 0, .1 + i * .1, .08, g, Math.PI).rotation.x = Math.PI / 2; ball(.06, 0xd8402f, 0, .62, 0, g); },
-  Roommate(g) { ball(.66, 0x5b4636, .12, .22, 0, g, 1.1, .52, .82); box(1, .05, .9, 0x7a6048, .2, .4, 0, g); ball(.27, 0xc68a5e, -.62, .32, .05, g); dome(.29, 0x1b1412, -.64, .33, .02, g, .5).rotation.set(-.5, 0, .5); for (const x of [-.7, -.54]) box(.08, .015, .02, 0x1b1412, x, .36, .31, g); ball(.03, 0xc68a5e, -.62, .3, .32, g); },
-};
-const ITEMS = [
-  ['👕', 'jersey', g => { box(.42, .09, .48, 0x2463b0, 0, .05, 0, g); box(.2, .09, .2, 0x2463b0, .27, .05, -.13, g).rotation.y = .5; box(.2, .09, .2, 0x2463b0, -.27, .05, -.13, g).rotation.y = -.5; sign('5', .24, .28, '#2463b0', 0, .1, .02, g).rotation.x = -Math.PI / 2; }],
-  ['🏏', 'bat', g => { const b = group(g); b.rotation.y = .6; box(.52, .09, .19, 0xe8c98c, .12, .06, 0, b); cyl(.035, .035, .3, 0xd8402f, -.28, .06, 0, b, 8).rotation.z = Math.PI / 2; }],
-  ['👟', 'shoes', g => { for (const z of [-.13, .13]) { ext([[-.22, .03], [-.22, .2], [-.06, .2], [.06, .11], [.22, .09], [.24, .03]], .17, 0xffffff, 0, 0, z, g, .025); box(.5, .04, .19, 0xd8402f, 0, .02, z, g); } }],
-  ['🔑', 'keys', g => { ring(.12, .03, 0xf2c230, -.12, .05, 0, g).rotation.x = Math.PI / 2; for (const r of [-.35, .15]) { const k = group(g); k.rotation.y = r; box(.3, .04, .06, 0xf7d558, .16, .05, 0, k); box(.05, .04, .12, 0xf7d558, .27, .05, .04, k); } ball(.07, 0xd8402f, -.3, .06, .05, g); }],
+import { onPress, showPad, axis, isHeld } from '../input.js';
+import { sfx, speak, dur } from '../audio.js';
+// x, z = where he stands. fx, fz = what he looks at. open = how the place moves, k goes from 0 to 1
+const SPOTS = [
+  { n: 'Bed', x: -3.5, z: -2.05, fx: -3.6, fz: -3.4, y: .9, open: (P, k) => { P.blanket.position.y = .72 + k * .75; P.blanket.rotation.x = -k * .7; P.pillow.rotation.z = k * .6; } },
+  { n: 'Desk drawer', x: .85, z: -2.75, fx: .85, fz: -3.6, y: .8, open: (P, k) => (P.drawer.position.z = -3.62 + k * .42) },
+  { n: 'Laundry', x: -4.3, z: -.75, fx: -5.27, fz: -.75, y: .95, open: (P, k, t) => { P.clothes.position.y = .8 + k * (.35 + Math.abs(Math.sin(t * 9)) * .25); P.clothes.rotation.y = k * t * 4; } },
+  { n: 'Shoe rack', x: -4.45, z: 3.5, fx: -5.35, fz: 3.5, y: 1, open: (P, k, t) => (P.rack.rotation.z = Math.sin(t * 24) * .05 * k) },
+  { n: 'Kit bag', x: 2.38, z: 2.3, fx: 2.38, fz: 3.1, y: .7, open: (P, k) => (P.lid.rotation.x = -k * 1.9) },
+  { n: 'Pizza box', x: -1.78, z: 2.3, fx: -1.78, fz: 3.1, y: .5, say: 'Pizza? Kab ka hai yeh?', open: (P, k) => (P.pizza.rotation.x = -k * 1.5) },
+  { n: 'Beanbag', x: 1.75, z: -.6, fx: 2.7, fz: -.78, y: .7, open: (P, k) => { P.beanbag.rotation.z = -k * .8; P.beanbag.position.y = k * .22; } },
+  { n: 'Roommate', x: 3.7, z: 1.3, fx: 5.1, fz: 1, y: 1, say: 'Sone de yaar…', open: (P, k, t) => { P.mate.position.y = .72 + k * .16 + Math.sin(t * 20) * .03 * k; P.head.position.y = Math.sin(t * 14) * .03 * k; } },
 ];
+const ITEMS = [
+  ['🏏', 'Bat mil gaya!', () => bat(null)],
+  ['👟', 'Shoes! Itne gande?', () => { const g = live(group(null)); for (const z of [-.13, .13]) { ext([[-.22, .03], [-.22, .2], [-.06, .2], [.06, .11], [.22, .09], [.24, .03]], .17, 0xffffff, 0, 0, z, g, .025); box(.5, .04, .19, 0xd8402f, 0, .02, z, g); for (const x of [-.1, .08]) ball(.05, 0x5b3a1e, x, .12, z + .08, g); } return bake(g); }],
+  ['🔑', 'Keys! Finally.', () => { const g = live(group(null)); ring(.12, .03, 0xf2c230, -.12, .05, 0, g); for (const r of [-.35, .15]) { const k = group(g); k.rotation.z = r; box(.3, .06, .04, 0xf7d558, .16, .05, 0, k); box(.05, .12, .04, 0xf7d558, .27, .01, 0, k); } return bake(g); }],
+];
+const mix = a => a.map(v => [Math.random(), v]).sort((p, q) => p[0] - q[0]).map(v => v[1]), RIGHT = 4;
 export default function (ctx) {
-  const tall = camera.aspect < 1, X = tall ? 2.35 : 4, Z0 = tall ? -2.5 : -1.9, Z1 = tall ? 2.9 : 2.2, back = Z0 - 1.6;
-  newWorld({ top: '#ffe9c4', low: '#e9b877', fog: false });
-  lalit.root.visible = false;
-  still(() => {
-    box(16, .1, 14, 0xb9804f, 0, -.05, 0); for (let i = -8; i < 9; i++) box(16, .012, .035, 0x9a673c, 0, .004, i * .8); box(16, 5, .2, 0xf0cf98, 0, 2.5, back - .7); box(16, .25, .1, 0x8a5a34, 0, .12, back - .57);
-    box(3, .4, 1.3, 0x8a5a34, -X + 1, .25, back + .05); box(2.9, .25, 1.2, 0xfbf6ea, -X + 1, .52, back + .05); box(1.8, .2, 1.22, 0x3fa7b5, -X + 1.5, .62, back + .05);
-    box(1.5, .1, .7, 0x8a5a34, X - 1.2, .95, back); for (const s of [-.6, .6]) box(.1, .95, .6, 0x7a4e2b, X - 1.2 + s, .47, back); cyl(.1, .14, .3, 0xd8402f, X - .9, 1.15, back); box(.5, .06, .4, 0x3d4650, X - 1.5, 1.02, back);
-    cyl(tall ? 2 : 3, tall ? 2 : 3, .02, 0xd8604a, 0, .012, .2, undefined, 40); cyl(tall ? 1.8 : 2.75, tall ? 1.8 : 2.75, .024, 0xf3c98b, 0, .014, .2, undefined, 40);
-    for (const [x, z, c] of [[-X - .3, 1.4, 0xffffff], [X + .4, .2, 0xe26d8f], [X + .2, 2.4, 0x2463b0]]) ball(.13, c, x, .06, z, undefined, 1.5, .5, .8);
-  });
-  if (tall) look(0, 11, 5.6, 0, 0, .35); else look(0, 8.3, 5.4, 0, 0, -.05);
-  const cols = tall ? 3 : 4, rows = 12 / cols, spots = [...Array(12)].map((_, i) => new THREE.Vector3(((i % cols + .5) / cols * 2 - 1) * X, 0, Z0 + (Math.floor(i / cols) + .5) / rows * (Z1 - Z0)));
-  const mix = a => a.map(v => [Math.random(), v]).sort((p, q) => p[0] - q[0]).map(v => v[1]), order = mix([...Array(12).keys()]);
-  const L = ctx.layer; L.innerHTML = `<div class="found">${ITEMS.map(i => `<span>${i[0]}</span>`).join('')}</div><div class="tag" hidden></div>`; const found = L.firstChild, tag = L.lastChild;
-  const items = ITEMS.map(([, name, make], i) => { const g = live(group()); make(g); bake(g); g.position.copy(spots[order[i]]); g.scale.setScalar(1.15); return { g, name, i }; });
-  const junk = mix(Object.keys(JUNK)).map((name, i) => { const g = live(group()); JUNK[name](g); bake(g); g.position.copy(spots[i]); g.rotation.y = name === 'Roommate' ? 0 : (Math.random() - .5) * .7; g.scale.setScalar(1.12); return { g, name, lift: 0 }; });
-  const floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), at = new THREE.Vector3(), grab = new THREE.Vector3(), base = document.getElementById('gl');
-  let drag = null, n = 0, t = 0;
-  const hit = e => { const r = aim(e), all = [...junk, ...items.filter(i => !i.got && i.g.visible)], h = r.intersectObjects(all.map(o => o.g), true)[0]; if (!h) return null; let o = h.object; while (o && !all.some(a => a.g === o)) o = o.parent; return all.find(a => a.g === o); };
-  const onDown = e => {
-    if (ctx.blocked) return; const o = hit(e); if (!o) return;
-    if (o.i !== undefined) { o.got = true; found.children[o.i].className = 'on'; ctx.float('Got the ' + o.name, 'good'); sfx('pick'); puff(o.g.position.x, .3, o.g.position.z, { c: 0xffd257, n: 10, size: .07, up: 2, speed: 2 }); if (++n === 4) setTimeout(ctx.done, 350); return; }
-    aim(e).ray.intersectPlane(floor, at); grab.copy(o.g.position).sub(at); drag = o; L.setPointerCapture?.(e.pointerId); tag.textContent = o.name; tag.hidden = false; sfx(o.name === 'Roommate' ? 'snore' : 'drag');
+  const P = bedroom(), r = lalit.root, tall = camera.aspect < 1; lalit.wear('pyjama'); r.position.set(-4.9, 0, 1.1); let face = Math.PI / 2, step = 0, t = 0, busy = 0, goal = null, cam = [-2, 1], n = 0, stuck = 0, mode = 'room', open = 0, pick = 0, showT = 0, shown = null, wardrobeDone = false;
+  shiftable(true, false, .8); speak('Bat kahan hai? Shoes? Keys?!'); lalit.talk(1.6);
+  const spots = SPOTS.map(s => ({ ...s, k: 0, item: -1, seen: false })); mix(spots.filter(s => s.n !== 'Pizza box')).slice(0, 3).forEach((s, i) => (s.item = i));
+  const closet = { n: 'Wardrobe', x: 3.6, z: -2.95, fx: 3.6, fz: -4, y: 1.7, closet: true };
+  const L = ctx.layer; L.innerHTML = `<div class="found">${ITEMS.map(i => `<span>${i[0]}</span>`).join('')}<span>👕</span></div><div class="tag" hidden></div>`; const found = L.firstChild, tag = L.lastChild, v = new THREE.Vector3();
+  const mark = live(group()); ring(.34, .035, glow(0xffd257), 0, .05, 0, mark).rotation.x = Math.PI / 2; const pads = () => showPad(mode === 'room' ? [['←', 'ArrowLeft'], ['↑', 'ArrowUp'], ['↓', 'ArrowDown'], ['→', 'ArrowRight'], ['Search', 'Space']] : [['←', 'ArrowLeft'], ['Take it', 'Space'], ['→', 'ArrowRight']]); pads();
+  const near = () => { let b = null, d = 1.05; for (const s of [...spots, closet]) { if (s.seen || (s.closet && wardrobeDone)) continue; const q = Math.hypot(s.x - r.position.x, s.z - r.position.z); if (q < d) { d = q; b = s; } } return b; };
+  const got = i => { found.children[i].className = 'on'; n++; if (n === 4) { lalit.play('cheer'); setTimeout(ctx.done, 900); busy = 9; } };
+  const search = s => {
+    goal = null; if (s.closet) { mode = 'closet'; pads(); r.visible = false; sfx('door'); document.getElementById('hint').textContent = '← → to look through · Space to take'; setTimeout(() => { speak('Blue jersey. Number 5. Kahan hai?'); }, 250); return; }
+    busy = 1; s.on = true; face = Math.atan2(s.fx - s.x, s.fz - s.z); r.position.set(s.x, 0, s.z); lalit.play('search'); sfx('drag'); s.did = false;
   };
-  const onMove = e => { const b = base.getBoundingClientRect(); tag.style.left = e.clientX - b.left + 'px'; tag.style.top = e.clientY - b.top - 46 + 'px'; if (!drag) return; if (aim(e).ray.intersectPlane(floor, at)) { drag.g.position.x = Math.max(-X - .9, Math.min(X + .9, at.x + grab.x)); drag.g.position.z = Math.max(Z0 - .5, Math.min(Z1 + .5, at.z + grab.z)); } };
-  const onUp = () => { drag = null; tag.hidden = true; };
-  L.addEventListener('pointerdown', onDown); L.addEventListener('pointermove', onMove); L.addEventListener('pointerup', onUp); L.addEventListener('pointercancel', onUp);
+  const reveal = s => {
+    s.did = s.seen = true;
+    if (s.item >= 0) { const [, line, make] = ITEMS[s.item]; shown = make(); lalit.rig.J.hr.add(shown); if (!s.item) shown.rotation.x = Math.PI; showT = 1.15; lalit.play('show'); lalit.face('happy'); face = view.yaw; sfx('pick'); speak(line); lalit.talk(dur(line)); puff(r.position.x, 2, r.position.z, { c: 0xffd257, n: 12, size: .07, up: 2, speed: 2 }); busy = 1.15; got(s.item); }
+    else { const line = s.say || 'Yahan kuch nahi hai.'; speak(line); if (s.n !== 'Roommate') lalit.talk(dur(line)); lalit.play('idle'); lalit.face('sad'); sfx('bad'); busy = .35; puff(s.fx, 1, s.fz, { n: 7, size: .1 }); if (s.n === 'Roommate') ctx.float('Shhh! He is asleep', 'warn'); }
+  };
+  const take = () => {
+    if (open < 1 || busy > 0) return; const s = P.shirts[pick];
+    if (pick === RIGHT) { wardrobeDone = true; busy = 1.3; sfx('pick'); speak('Number 5! Mil gayi!'); s.visible = false; mode = 'back'; r.visible = true; r.position.set(3.6, 0, -2.6); face = 0; lalit.wear('kit'); lalit.play('cheer'); lalit.face('happy'); lalit.talk(1.2); puff(3.6, 1.2, -2.6, { c: 0x5b9bea, n: 20, size: .15, speed: 2.4 }); document.getElementById('hint').textContent = 'Move: arrows or click · Search: Space'; pads(); got(3); }
+    else { s.thrown = .01; busy = .5; sfx('whoosh'); speak('Yeh nahi.'); }
+  };
+  const flip = d => { let p = pick; do { p += d; } while (P.shirts[p] && P.shirts[p].thrown); if (P.shirts[p]) { pick = p; sfx('hanger'); } };
+  const off = onPress(c => {
+    if (ctx.blocked) return; const go = /Space|KeyF|Enter/.test(c);
+    if (mode === 'closet') { if (/ArrowLeft|KeyA/.test(c)) flip(-1); if (/ArrowRight|KeyD/.test(c)) flip(1); if (go) take(); return; }
+    if (go && busy <= 0) { const s = near(); if (s) search(s); }
+  });
+  const floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), at = new THREE.Vector3();
+  L.onpointerup = e => {                                                      // a click walks there. A drag turns the camera and does not count
+    if (ctx.blocked || view.moved > 9) return; const ray = aim(e);
+    if (mode === 'closet') { const h = ray.intersectObjects(P.shirts.filter(s => !s.thrown), true)[0]; if (!h) return; let o = h.object; while (o.parent && !P.shirts.includes(o)) o = o.parent; const i = P.shirts.indexOf(o); if (i === pick) take(); else if (i >= 0) { pick = i; sfx('hanger'); } return; }
+    let best = null, d = 70; for (const s of [...spots, closet]) { if (s.seen || (s.closet && wardrobeDone)) continue; const p = toScreen(v.set(s.fx, s.y, s.fz)), b = L.getBoundingClientRect(), q = Math.hypot(p[0] - e.clientX + b.left, p[1] - e.clientY + b.top); if (q < d) { d = q; best = s; } }
+    if (best) goal = { x: best.x, z: best.z, s: best }; else if (ray.ray.intersectPlane(floor, at)) goal = { x: at.x, z: at.z }; stuck = 0;
+  };
+  const blocked = (x, z) => x < -5.6 || x > 5.7 || z < -4.2 || z > 4.2 || WALLS.some(w => x > w[0] - .24 && x < w[1] + .24 && z > w[2] - .24 && z < w[3] + .24);
   return {
     update(dt) {
-      t += dt; for (const j of junk) { j.lift += ((j === drag ? .45 : 0) - j.lift) * Math.min(1, dt * 14); j.g.position.y = j.lift; if (j.name === 'Roommate') j.g.scale.y = 1.12 + Math.sin(t * 2.2) * .05; }
-      for (const i of items) { if (i.got) { i.g.position.y += dt * 5; i.g.rotation.y += dt * 9; i.g.scale.multiplyScalar(Math.max(0, 1 - dt * 4)); continue; } i.g.visible = !junk.some(j => Math.hypot(j.g.position.x - i.g.position.x, j.g.position.z - i.g.position.z) < .3); if (i.g.visible) i.g.position.y = .03 + Math.abs(Math.sin(t * 4)) * .07; }
+      t += dt; busy -= dt; if (isHeld('KeyQ')) view.yaw = Math.max(-.8, view.yaw - dt * 1.6); if (isHeld('KeyE')) view.yaw = Math.min(.8, view.yaw + dt * 1.6);
+      if (showT > 0 && (showT -= dt) <= 0) { shown.removeFromParent(); shown = null; lalit.play('idle'); }
+      const cur = spots.find(s => s.on); if (cur && !cur.did && busy < .35) reveal(cur); if (cur && busy <= 0) cur.on = false;
+      for (const s of spots) { s.k += ((s.on ? 1 : 0) - s.k) * Math.min(1, dt * 9); const hint = s.item >= 0 && !s.seen && t % 2.6 < .55 ? Math.sin((t % 2.6) / .55 * Math.PI) * .13 : 0; s.open(P, Math.max(s.k, hint), t); }      // a place that hides something twitches now and then
+      P.mate.scale.y = 1 + Math.sin(t * 1.8) * .05;
+      if (mode === 'room' && busy <= 0) {
+        let [ax, ay] = ctx.blocked ? [0, 0] : axis(), dx = 0, dz = 0; const c = Math.cos(view.yaw), s = Math.sin(view.yaw);
+        if (ax || ay) { goal = null; const l = Math.hypot(ax, ay); dx = (ax * c - ay * s) / l; dz = (-ax * s - ay * c) / l; }
+        else if (goal && !ctx.blocked) { dx = goal.x - r.position.x; dz = goal.z - r.position.z; const l = Math.hypot(dx, dz); if (l < .14 || stuck > .35) { const g = goal; goal = null; dx = dz = 0; const q = near(); if (g.s && q === g.s) search(q); } else { dx /= l; dz /= l; } }
+        if (dx || dz) {
+          const sp = 4.7 * dt, ox = r.position.x, oz = r.position.z; if (!blocked(ox + dx * sp, oz)) r.position.x += dx * sp; if (!blocked(r.position.x, oz + dz * sp)) r.position.z += dz * sp;
+          const m = Math.hypot(r.position.x - ox, r.position.z - oz); stuck = m < sp * .35 ? stuck + dt : 0; face = Math.atan2(dx, dz); lalit.play('run', .95); if (lalit.rig.mood !== 'cross') lalit.face('cross'); if ((step += m) > 1.2) { step = 0; sfx('step'); puff(r.position.x, .06, r.position.z, { n: 2, size: .07, speed: .5 }); }
+        } else if (busy <= 0) lalit.play('idle');
+      }
+      let d = face - r.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); r.rotation.y += d * Math.min(1, dt * 14);
+      // wardrobe: doors, and the shirt he is looking at turns to the front
+      const w = mode === 'closet' ? 1 : 0; open = Math.max(0, Math.min(1, open + (w ? dt * 2.2 : -dt * 2.2))); const o = open * open * (3 - 2 * open); P.wl.rotation.y = -o * 2.1; P.wr.rotation.y = o * 2.1;
+      P.shirts.forEach((s, i) => {
+        if (s.thrown) { s.thrown += dt; const k = Math.min(1, s.thrown * 1.8); s.position.x += dt * (1 - k) * (i % 2 ? 1.4 : -1.4); s.position.z = Math.min(-2.6, s.position.z + dt * (1 - k) * 2); s.position.y = Math.max(.08, 2.49 + k * .3 - s.thrown * s.thrown * 9); s.rotation.x = -Math.min(1.5, s.thrown * 4); if (s.thrown > 1.4) s.visible = false; return; }
+        const me = w && i === pick, k = Math.min(1, dt * 12); s.rotation.y += ((me ? 0 : 1.25) - s.rotation.y) * k; s.position.z += ((me ? -3.45 : -4) - s.position.z) * k; s.position.x += (2.62 + i * .245 + (w && !me ? (i < pick ? -.09 : .09) : 0) - s.position.x) * k; s.rotation.z = Math.sin(t * 5 + i) * .015;
+      });
+      cam[0] += (r.position.x * (tall ? .95 : .6) - cam[0]) * Math.min(1, dt * 4); cam[1] += (r.position.z * (tall ? .7 : .45) - cam[1]) * Math.min(1, dt * 4);
+      const e = o, q = v.set(cam[0], tall ? 7.4 : 5.5, cam[1] + (tall ? 7.6 : 7.1)); lookO(q.x, q.y, q.z, cam[0], .75, cam[1] - .5);
+      if (e > 0) { const p = camera.position.clone(), dir = new THREE.Vector3(cam[0], .75, cam[1] - .5); p.lerp(new THREE.Vector3(3.6, 2.15, tall ? .6 : -.55), e); dir.lerp(new THREE.Vector3(3.6, 1.95, -4), e); look(p.x, p.y, p.z, dir.x, dir.y, dir.z); }
+      camera.updateMatrixWorld(true); const s = mode === 'room' && busy <= 0 ? near() : null; mark.visible = !!goal; if (goal) mark.position.set(goal.x, .04, goal.z);
+      tag.hidden = !s && !(mode === 'closet' && open === 1); if (s) { const p = toScreen(v.set(s.fx, s.y + .55, s.fz)); tag.style.left = p[0] + 'px'; tag.style.top = Math.max(150, p[1]) + 'px'; const h = `<kbd>Space</kbd>${s.closet ? 'Open' : 'Search'}: ${s.n}`; if (tag.dataset.h !== h) tag.innerHTML = tag.dataset.h = h; }
+      else if (!tag.hidden) { tag.style.left = '50%'; tag.style.top = '96px'; const h = 'Find: blue jersey, number 5'; tag.style.top = '165px'; if (tag.dataset.h !== h) tag.innerHTML = tag.dataset.h = h; }
     },
-    destroy() { L.removeEventListener('pointerdown', onDown); L.removeEventListener('pointermove', onMove); L.removeEventListener('pointerup', onUp); L.removeEventListener('pointercancel', onUp); },
+    destroy() { off(); L.onpointerup = null; shiftable(false); shown?.removeFromParent(); r.visible = true; lalit.wear('kit'); },
   };
 }

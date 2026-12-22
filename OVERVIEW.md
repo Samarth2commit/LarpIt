@@ -14,17 +14,17 @@ We are always late, and we say "5 minutes, I'm in the auto" while still in bed. 
 ## Story
 | Step | What happens | Playable |
 |---|---|---|
-| Last night | Sam: "Don't be late. You are always late, and then you lie." | No |
-| 10:30 | 14 missed calls. Lalit tumbles out of bed: the chakkar. | No |
-| 1. Brush | Alternate left and right. Too fast splashes. | Yes |
-| 2. Room hunt | Drag things aside to find jersey, bat, shoes and keys. | Yes |
-| 3. Shoes | Rub off mud, then lace the holes 1 to 6. | Yes |
-| 4. Road | Cross four lanes to the bus stop. A cow will not move. | Yes |
-| Bus leaves | He misses it by a second and takes an auto. The first lie is finally true. | No |
-| 5. Photo proof | Frame the cricket ground, keep the hostel out of the shot. | Yes |
-| Traffic jam | "Forget it. I'll run." | No |
-| 6. Run | Sprint, breathe, jump. | Yes |
-| The ground | One of four endings. | No |
+| Chai club | The evening before. Sam: "Late aaya toh umpire banega." | No |
+| 10:30 | Sam calls. Lalit, asleep: "I'm on the way, bhai." Then he sees the time, trips over his blanket and falls. LARPIT. | No |
+| 1. Brush | Squeeze the paste, scrub three sides, rinse | Yes |
+| 2. Room | Run around, search eight places for bat, shoes and keys, find jersey 5 in the wardrobe | Yes |
+| 3. Shoes | Rub off mud, then lace the holes 1 to 6 | Yes |
+| 4. Road | Six lanes, a market strip, open manholes, barricades, a dog, a cow | Yes |
+| Bus leaves | "Shit! Bus gayi yaar." He books an auto on his phone: one driver cancels, the next wants cash | Booking is |
+| 5. Photo proof | Turn to the cricket ground, keep the hostel out | Yes |
+| Traffic | Seen from the back seat, then from above. "Bas, 5 minute." "Yeh toh MERA dialogue hai!" | No |
+| 6. Run | Sprint, jump, slide, drink chai for energy | Yes |
+| The ground | One of four endings | No |
 
 ## What makes a lie good or bad
 - **Perfect**: believable, fits earlier lies, Sam can't check it.
@@ -54,7 +54,7 @@ Every ending closes with "From tomorrow, no more larping", then "Tomorrow, 7 AM?
 Simple English with a little Hinglish that anyone can follow. Jokes are about being late, never about a person's looks or background. Nobody gets hurt in traffic: a hit means a honk and one lane back.
 
 ## Look
-Fully 3D: sunny, toon-shaded, low-poly and chunky, with big heads and simple faces. Auto yellow and green, bus red, jersey blue, sky blue, sand. Big readable signs. The phone is always visible.
+Fully 3D: sunny, toon-shaded, low-poly and chunky, with big heads and simple faces. Auto yellow and green, bus red, jersey blue, sky blue, sand. Big readable signs. The phone only appears when something happens on it.
 
 ## Animation
 | Clip | Plays | Used in | If missing |
@@ -69,6 +69,6 @@ Fully 3D: sunny, toon-shaded, low-poly and chunky, with big heads and simple fac
 
 - Movement needs anticipation, easing and a small overshoot.
 - The game moves Lalit, so clips must stay in place.
-- Scenes last 6 seconds at most and can always be skipped.
+- Every film can be skipped with the Skip button or Esc.
 - With reduced motion on: no camera shake and no spinning.
 - The built-in Lalit already does all seven, plus hail, tired, sit, sleep, wave, point, laugh, carry and phone. A `lalit.glb` file is optional.

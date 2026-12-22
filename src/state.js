@@ -1,8 +1,8 @@
-import { RULES } from './data.js';
+import { RULES, TASKS } from './data.js';
 import { faces } from './people.js';
 
 export const G = {
-  clock: RULES.total, running: false, sus: 0, cut: 0, quiet: 0,
+  clock: RULES.total, running: false, sus: 0, cut: 0, quiet: 0, task: 0,
   known: false, honest: false, caught: false, evidence: {}, claims: [], over: false, nextQ: '',
 };
 const el = id => document.getElementById(id);
@@ -17,7 +17,7 @@ export function tick(dt) { if (G.running) { G.clock -= dt; checkLate(); } }
 
 export function float(text, cls = '') {
   const d = document.createElement('div'); d.className = 'float ' + cls; d.textContent = text;
-  el('floats').append(d); setTimeout(() => d.remove(), 1900);
+  el('floats').replaceChildren(d); setTimeout(() => d.remove(), 1900);          // one at a time keeps the screen calm
 }
 export function spend(sec, why) {
   G.clock -= sec; float(`−${Math.round(sec / RULES.secPerMin)} min  ${why}`, 'bad'); checkLate();
@@ -27,10 +27,14 @@ export function getCaught() {
   G.caught = G.known = true; G.sus = 0; G.quiet = RULES.caught.quiet;
   G.cut = Math.max(G.cut, RULES.caught.cut); spend(RULES.caught.cost, 'CAUGHT');
 }
+// Green = you have time, yellow = you may be late, red = you will be late. k: share of the time that is left.
+export const LIGHTS = [['go', 'On time'], ['slow', 'Hurry'], ['stop', 'Late!']];
+export const lightFor = (k, a = .5, b = .22) => LIGHTS[k > a ? 0 : k > b ? 1 : 2];
+// The big clock compares what is left with what a normal player still needs.
+let need = 0; export function setNeed(task, left = 1) { need = TASKS.slice(task + 1).reduce((n, t) => n + t.par + 9, 0) + (TASKS[task]?.par || 0) * left; }
 export function drawHud() {
-  el('clock').textContent = timeText();
-  el('clock').classList.toggle('low', G.clock < 40);
-  el('susBar').style.width = G.sus + '%';
+  el('clock').textContent = timeText(); el('hud').dataset.light = lightFor(need ? G.clock / need : 1, 1.35, 1)[0];
+  el('sus').style.setProperty('--sus', G.sus + '%'); el('sus').title = `Sam's suspicion: ${Math.round(G.sus)} of 100`;
   const f = faces[G.sus >= 70 ? 'angry' : G.sus >= 40 ? 'cross' : G.sus >= 20 ? 'doubt' : 'happy'];
   if (f && f !== shown) { shown = f; el('face').src = el('phoneFace').src = f; }
 }

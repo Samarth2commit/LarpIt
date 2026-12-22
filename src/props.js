@@ -89,43 +89,27 @@ export function clouds(z = -60) { return still(() => { for (let i = 0; i < 9; i+
 export function teaStall(x, z) {
   const g = group(); g.position.set(x, 0, z); box(2, .95, .8, 0x2f8277, 0, .5, 0, g); box(2.1, .08, .95, 0xe8cf9f, 0, 1, 0, g); for (const s of [-.95, .95]) box(.07, 2.2, .07, 0x7a5230, s, 1.1, -.35, g);
   for (let i = 0; i < 6; i++) box(.38, .06, 1.4, i % 2 ? 0xffffff : 0xe5892a, -.95 + i * .38, 2.25, .1, g).rotation.x = .2; cyl(.14, .18, .24, 0xb8c2c8, -.6, 1.16, 0, g); cyl(.02, .04, .18, 0xb8c2c8, -.4, 1.2, 0, g, 6).rotation.z = -.9;
-  for (let i = 0; i < 4; i++) cyl(.05, .04, .12, 0xc77a3a, .1 + i * .17, 1.1, .1, g, 8); sign('CHAI', 1.2, .42, '#d8402f', 0, .55, .42, g, '#ffe27a');
+  for (let i = 0; i < 4; i++) cyl(.05, .04, .12, 0xc77a3a, .1 + i * .17, 1.1, .1, g, 8); sign('CHAI', 1.2, .42, '#d8402f', 0, .55, .42, g, '#ffe27a'); return g;
 }
 export function busShelter(x, z) {
   const g = group(); g.position.set(x, 0, z); ext([[-2, 0], [-1.95, .14], [1.95, .14], [2, 0]], 1.5, 0x2463b0, 0, 2.5, 0, g, .04); for (const s of [-1.8, 1.8]) { cyl(.06, .06, 2.5, 0x33475b, s, 1.25, -.55, g, 8); cyl(.06, .06, 2.5, 0x33475b, s, 1.25, .5, g, 8); }
   box(3.5, 1.5, .05, 0xa9d4e4, 0, 1.4, -.6, g); box(2.4, .1, .45, 0xe5a52a, 0, .55, -.3, g); for (const s of [-.9, .9]) box(.1, .5, .35, 0x33475b, s, .27, -.3, g); sign('BUS STOP', 2.8, .55, '#d8402f', 0, 2.95, .55, g); box(2.9, .62, .08, 0x33475b, 0, 2.95, .49, g);
 }
 
-// ---------- the road (task 4, and the bus and auto scenes). Lanes: z = 4, 2, -2, -4 ----------
+// ---------- the road (task 4, and the bus and auto scenes). Lanes: z = 10, 8, market strip at 6, 4, 2, divider at 0, -2, -4 ----------
 export function roadWorld() {
   newWorld(); clouds();
   still(() => {
-    box(90, .1, 60, 0xa9c77a, 0, -.16, 0); for (const z of [3, -3]) { box(90, .1, 4.05, 0x59646f, 0, -.04, z); for (let x = -40; x < 42; x += 2.6) box(1.3, .02, .1, 0xffffff, x, .015, z); for (const e of [1.95, -1.95]) box(90, .02, .07, 0xf4d16a, 0, .015, z + e); for (let i = 0; i < 6; i++) box(.34, .02, 3.5, 0xffffff, -5.6 + i * .62, .016, z); }
-    box(90, .24, 1.95, 0x8fbf63, 0, 0, 0); box(90, .26, .12, 0xf2efe6, 0, 0, .95); box(90, .26, .12, 0xf2efe6, 0, 0, -.95); box(90, .22, 2.2, 0xd9c9a3, 0, -.02, 6.1); box(90, .22, 2.8, 0xd9c9a3, 0, -.02, -6.4);
+    box(90, .1, 70, 0xa9c77a, 0, -.16, 0); for (const z of [9, 3, -3]) { box(90, .1, 4.05, 0x59646f, 0, -.04, z); for (let x = -40; x < 42; x += 2.6) box(1.3, .02, .1, 0xffffff, x, .015, z); for (const e of [1.95, -1.95]) box(90, .02, .07, 0xf4d16a, 0, .015, z + e); for (let i = 0; i < 6; i++) box(.34, .02, 3.5, 0xffffff, -5.6 + i * .62, .016, z); }
+    box(90, .24, 1.95, 0x8fbf63, 0, 0, 0); box(90, .26, .12, 0xf2efe6, 0, 0, .95); box(90, .26, .12, 0xf2efe6, 0, 0, -.95); box(90, .22, 1.95, 0xd9c9a3, 0, -.02, 6); box(90, .22, 2.4, 0xd9c9a3, 0, -.02, 12.2); box(90, .22, 2.8, 0xd9c9a3, 0, -.02, -6.4); for (let i = 0; i < 46; i++) box(.03, .012, 1.9, 0xc4b288, i * 1.9 - 43, .095, 6);
     for (let x = -14; x < 15; x += 3.4) if (Math.abs(x - 1.8) > 1.6) { ball(.3, 0x5fae55, x, .3, 0, undefined, 1.3, .9, 1); ball(.08, 0xe26d8f, x + .1, .55, .2); ball(.08, 0xffd257, x - .2, .5, .22); }
-    busShelter(0, -6.8); teaStall(6.4, -6.9); for (const [x, z, s] of [[-5, -7, 1], [10, -7, 1.1], [-12, -7, 1], [-9, 8.6, .9], [9.5, 8.6, 1], [16, 8.4, 1]]) tree(x, z, s); lamp(-7.5, -5.4); lamp(3.6, -5.4); lamp(12, -5.4);
+    busShelter(0, -6.8); teaStall(6.4, -6.9); for (const [x, z, s] of [[-5, -7, 1], [10, -7, 1.1], [-12, -7, 1], [-9, 14.4, .9], [9.5, 14.4, 1], [16, 14.2, 1]]) tree(x, z, s); lamp(-7.5, -5.4); lamp(3.6, -5.4); lamp(12, -5.4);
     const row = [[-19, 6, 6.5, 0xe2b36a, 'BOOKS', 0x2463b0], [-12.4, 5.4, 5.4, 0x8fb0a8, 'SALON', 0xe26d8f], [-6.2, 5.6, 7.2, 0xd98a6a, 'MEDICAL', 0x2c8a55], [0, 5.6, 5.6, 0xf0d9a8, 'SWEETS', 0xe5892a], [6.4, 5.8, 7, 0x9cbcd0, 'XEROX', 0x2463b0], [12.8, 5.6, 5.4, 0xe2a36a, 'DOSA', 0xd8402f], [19, 5.6, 6.8, 0xb9a7cc, 'MOBILE', 0x8b4fa8]];
     row.forEach(([x, w, h, c, name, aw]) => building(x, -11.2, w, h, 4, c, { name, awning: aw }));
   });
 }
 
 // ---------- indoors ----------
-export function bedroom(night) {
-  newWorld({ top: night ? '#101a38' : '#8fd0ee', low: night ? '#26345e' : '#ffe9c4', fog: false, night });
-  still(() => {
-    box(12, .1, 9, 0xb9804f, 0, -.05, 0); for (let i = 0; i < 9; i++) box(12, .012, .03, 0x95633a, 0, .004, -4 + i); box(12, 6, .2, 0xf0cf98, 0, 3, -2.7); box(12, .22, .1, 0x8a5a34, 0, .11, -2.56); box(.2, 6, 9, 0xe6bf85, -5.6, 3, 0);
-    // window
-    box(2.1, 1.9, .1, 0x8a5a34, 2.5, 2.65, -2.58); box(1.85, 1.65, .12, glow(night ? 0x16224a : 0x9fdcf5), 2.5, 2.65, -2.56); if (night) { ball(.24, glow(0xfff3c4), 2.9, 3.05, -2.52, undefined, 1, 1, .2); for (const [a, b] of [[2, 3.2], [2.2, 2.7], [2.7, 2.4], [3.1, 2.5]]) ball(.025, glow(0xffffff), a, b, -2.49); } else ball(.22, glow(0xffe27a), 2.95, 3, -2.52, undefined, 1, 1, .2);
-    box(.07, 1.7, .14, 0x8a5a34, 2.5, 2.65, -2.54); box(1.9, .07, .14, 0x8a5a34, 2.5, 2.65, -2.54); for (const x of [1.35, 3.65]) box(.45, 2.3, .12, 0xd8604a, x, 2.6, -2.44); box(3.1, .07, .07, 0x54382a, 2.5, 3.75, -2.44);
-    // bed
-    box(3.3, .32, 1.7, 0x8a5a34, -1.2, .3, -1.4); box(.18, 1.25, 1.75, 0x7a4e2b, -2.85, .65, -1.4); box(3.1, .28, 1.6, 0xfbf6ea, -1.2, .56, -1.4); box(.7, .2, 1.1, 0xffffff, -2.35, .78, -1.4);
-    // desk, laptop, clock, posters, bat, shelf
-    box(1.7, .1, .8, 0x8a5a34, 4.1, 1, -2); for (const x of [3.4, 4.8]) box(.1, 1, .7, 0x7a4e2b, x, .5, -2); box(.6, .04, .42, 0x3d4650, 4, 1.07, -1.95); box(.6, .4, .04, 0x3d4650, 4, 1.27, -2.18); box(.52, .32, .05, glow(0x6fc3e8), 4, 1.27, -2.165);
-    box(.3, .06, .4, 0xd8402f, 4.65, 1.08, -1.95); box(.28, .06, .38, 0x2463b0, 4.65, 1.14, -1.95); box(1.5, .08, .35, 0x7a4e2b, -.3, 3.55, -2.4); [0xd8402f, 0x2c8a55, 0xe5a52a, 0x2463b0, 0x8b4fa8].forEach((c, i) => box(.12, .42 + (i % 2) * .08, .28, c, -.8 + i * .15, 3.82, -2.4)); cyl(.12, .08, .22, 0xf2c230, .2, 3.72, -2.4); dome(.13, 0xf2c230, .2, 3.8, -2.4);
-    box(1.05, 1.3, .04, 0xfff8ea, -3.7, 2.8, -2.57); sign('SIX!', .9, .5, '#d8402f', -3.7, 3.1, -2.54); sign('5', .5, .55, '#2463b0', -3.7, 2.52, -2.54); ring(.36, .05, 0x1d2733, .9, 3, -2.55); cyl(.35, .35, .03, 0xffffff, .9, 3, -2.56, undefined, 24).rotation.x = Math.PI / 2; box(.03, .24, .02, 0x1d2733, .9, 2.9, -2.52); box(.03, .17, .02, 0xd8402f, .84, 3.04, -2.52).rotation.z = .9;
-    ball(.32, 0xd8402f, 1.1, .3, -2.1, undefined, 1.3, 1, 1); ball(.2, 0x3fa7b5, 1.5, .2, -1.8); box(.5, .05, .3, 0xf5f5f2, 3, .04, .8); cyl(1.35, 1.35, .03, 0x3fa7b5, 1.6, .02, .7, undefined, 32); cyl(1.1, 1.1, .035, 0xffe9b8, 1.6, .022, .7, undefined, 32);
-  });
-}
 export function bathroom() {
   newWorld({ top: '#d8f0ea', low: '#d8f0ea', fog: false });
   return still(() => {
@@ -155,3 +139,35 @@ export function cricketGround() {
 }
 export const bat = parent => { const g = live(group(parent)); box(.17, .62, .07, 0xe8c98c, 0, -.42, 0, g); cyl(.028, .028, .34, 0xd8402f, 0, .04, 0, g, 8); return bake(g); };
 export const bottles = parent => { const g = live(group(parent)); box(.42, .08, .26, 0xe5892a, 0, -.36, 0, g); box(.03, .4, .03, 0xe5892a, .19, -.18, 0, g); box(.03, .4, .03, 0xe5892a, -.19, -.18, 0, g); for (const x of [-.12, 0, .12]) for (const z of [-.06, .06]) { cyl(.045, .045, .24, 0x8fd0ee, x, -.22, z, g, 8); cyl(.025, .025, .05, 0x2463b0, x, -.08, z, g, 8); } return bake(g); };
+
+// ---------- things in the way on the road ----------
+export function fruitCart(parent) { const g = live(group(parent)); box(1.5, .1, .8, 0x8a5a34, 0, .72, 0, g); for (const x of [-.5, .5]) for (const z of [-.42, .42]) cyl(.26, .26, .06, 0x33475b, x, .26, z, g, 16).rotation.x = Math.PI / 2; for (let i = 0; i < 15; i++) ball(.13, [0xe5892a, 0xf2c230, 0xd8402f][Math.floor(i / 5)], -.55 + (i % 5) * .27, .86, -.24 + Math.floor(i / 5) * .24, g); for (const x of [-.7, .7]) box(.05, 1.2, .05, 0x7a4e2b, x, 1.3, -.35, g); for (let i = 0; i < 5; i++) box(.32, .05, 1, i % 2 ? 0xffffff : 0x2c8a55, -.64 + i * .32, 1.92, 0, g); return bake(g); }
+export function manhole(parent) { const g = live(group(parent)); cyl(.42, .42, .02, 0x14181d, 0, .03, 0, g, 24); ring(.42, .05, 0x8d979e, 0, .04, 0, g).rotation.x = Math.PI / 2; for (const x of [-.5, .5]) { cyl(.04, .17, .46, 0xe8652a, x, .25, .2, g); cyl(.09, .12, .1, 0xffffff, x, .27, .2, g); } return bake(g); }
+export function barricade(parent) { const g = live(group(parent)); for (const x of [-.55, .55]) box(.07, .9, .3, 0x33475b, x, .45, 0, g); for (const y of [.45, .8]) for (let i = 0; i < 5; i++) box(.25, .2, .07, i % 2 ? 0xffffff : 0xd8402f, -.5 + i * .25, y, .03, g); ball(.09, glow(0xffb52e), 0, 1.02, 0, g); return bake(g); }
+export function dog(parent, c = 0xc98f52) { const g = live(group(parent)); box(.55, .26, .24, c, 0, .42, 0, g); ball(.17, c, .36, .6, 0, g); box(.16, .09, .11, 0xe9c79a, .5, .55, 0, g); ball(.03, 0x14100e, .59, .58, 0, g); for (const z of [-.09, .09]) { cyl(.01, .05, .12, 0x8a5a34, .32, .77, z, g, 6); for (const x of [-.2, .2]) box(.07, .32, .07, c, x, .16, z, g); } cyl(.02, .03, .3, c, -.36, .6, 0, g, 6).rotation.z = .8; return bake(g); }
+
+// ---------- the chai club, the evening before ----------
+export function chaiClub() {
+  newWorld({ top: '#2b2352', low: '#ef8a5b', night: true });
+  still(() => {
+    box(60, .1, 40, 0x8c7a6a, 0, -.05, 0); for (let i = -10; i < 11; i++) { box(.03, .012, 14, 0x75665a, i * 1.1, .005, 0); box(24, .012, .03, 0x75665a, 0, .005, i * .7); }
+    [[-13, 0x6f5a86, 'BOOKS'], [-6.5, 0x8a5a6a, 'XEROX'], [0, 0x7a5a7c, 'DOSA'], [6.5, 0x5a6a8c, 'GYM'], [13, 0x8a6a5a, 'SALON']].forEach(([x, c, n], i) => building(x, -10, 6, 5.2 + (i * 3) % 4 * .8, 4, c, { name: n, awning: 0xd8604a })); for (const x of [-9, 9]) tree(x, -5, 1);
+    // stall with shelf, stove and counter
+    const g = teaStall(0, -3); g.scale.setScalar(1.5); box(3.6, 2.7, .12, 0x2f6f73, 0, 1.6, -4.1); for (const y of [1.75, 2.25]) { box(3.2, .06, .3, 0xd9a566, 0, y, -3.95); for (let i = 0; i < 11; i++) cyl(.07, .07, .24, [0xd8402f, 0xf2c230, 0x2c8a55, 0xe26d8f][i % 4], -1.4 + i * .28, y + .15, -3.95, undefined, 10); }
+    sign('CHAI CLUB', 3.5, .72, '#d8402f', 0, 3.95, -2.35, undefined, '#ffe27a'); box(3.7, .88, .1, 0xffd257, 0, 3.95, -2.42);
+    for (const x of [-5, 5]) cyl(.06, .09, 4, 0x4a3a44, x, 2, 1.2, undefined, 8); for (const [a, b] of [[-5, 0], [0, 5]]) for (let i = 0; i < 13; i++) { const k = i / 12, x = a + (b - a) * k, y = 3.95 - Math.sin(k * Math.PI) * .55, z = 1.2 - (a < 0 ? k : 1 - k) * 3.5; ball(.075, glow(i % 2 ? 0xffd257 : 0xffa94d), x, y, z); box(.42, .015, .015, 0x2b2030, x, y + .08, z); }
+    // tables and low stools
+    for (const [x, z] of [[0, 0], [-3.6, -1], [3.6, -1.1]]) { cyl(.52, .52, .06, 0x3fa7b5, x, .56, z, undefined, 28); cyl(.06, .06, .55, 0x33475b, x, .28, z); cyl(.28, .32, .05, 0x33475b, x, .03, z); for (const s of [-1, 1]) { cyl(.25, .29, .27, s > 0 ? 0xd8402f : 0xe5a52a, x + s * .95, .14, z); } cyl(.17, .17, .03, 0xffffff, x + .1, .61, z + .12); for (let i = 0; i < 4; i++) box(.12, .05, .08, 0xc98f52, x + .03 + (i % 2) * .13, .65, z + .06 + Math.floor(i / 2) * .1).rotation.y = i; }
+    ball(.16, 0xd8402f, -1.5, .16, .9); box(.18, .85, .08, 0xe8c98c, 1.62, .45, .35).rotation.z = -.3; cyl(.03, .03, .34, 0xd8402f, 1.8, .98, .35).rotation.z = -.3;
+  });
+}
+export const glass = parent => { const g = live(group(parent)); cyl(.05, .038, .12, 0xdfeef2, 0, -.02, .07, g, 12); cyl(.047, .036, .085, 0xb5682c, 0, -.03, .072, g, 12); return bake(g); };
+
+// ---------- inside the auto, looking forward past the driver ----------
+export function cabin() {
+  const g = live(group()), f = group(g);
+  box(.12, .2, 1.9, 0xf7c81e, .95, 2.02, 0, f); box(2.6, .06, 1.9, 0xe0b010, -.4, 2.13, 0, f); for (const z of [-.86, .86]) { box(.08, 1.3, .08, 0x20262e, .98, 1.45, z, f); box(2.4, .3, .08, 0x1f8a4c, -.3, .62, z, f); box(.07, 1.4, .07, 0x20262e, -.35, 1.4, z, f); } box(.34, .28, 1.8, 0x1f8a4c, .95, .82, 0, f); box(.3, .05, 1.8, 0x14181d, .88, .98, 0, f);
+  for (let i = 0; i < 19; i++) ball(.03, [0xd8402f, 0xffffff, 0xffd257][i % 3], .88, 1.88 - Math.abs(Math.sin(i * .7)) * .05, -.8 + i * .09, f); cyl(.02, .02, .8, 0x20262e, .62, 1.1, -.2, f).rotation.x = Math.PI / 2; for (const z of [-.56, .16]) cyl(.035, .035, .14, 0x14181d, .62, 1.1, z, f).rotation.x = Math.PI / 2;
+  box(.2, .2, .3, 0x33475b, .82, 1.1, .5, f); box(.03, .13, .4, 0x14181d, .8, 1.8, .42, f); box(.02, .1, .36, 0xbfe3ee, .78, 1.8, .42, f); ball(.06, 0xe5892a, .85, 1.04, -.62, f); bake(f);
+  const m = sign('₹60', .24, .13, '#14181d', .71, 1.12, .5, g, '#ff6a4d'); m.rotation.y = -Math.PI / 2; return g;
+}
