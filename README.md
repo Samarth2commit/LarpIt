@@ -1,97 +1,238 @@
+<div align="center">
+
+<img src="docs/images/cover.jpg" alt="Larpit title screen: Get ready. Get there. Keep your lies straight." width="720">
+
 # Larpit
 
-You woke up at 10:30 for a 10:30 cricket session. Get ready, get there, and keep your lies straight while Sam blows up your phone.
+**Get ready. Get there. Keep your lies straight.**
 
-Larpit is a short 3D browser game about being late and lying about it. You play Lalit through six quick tasks, from brushing his teeth to sprinting to the ground, while his friend Sam keeps asking where he is. A good liar can win. But one honest message is often the fastest way there.
+A 3D browser comedy about being late, and about remembering what you said to hide it.
 
-## The problem and our twist
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE) ![three.js](https://img.shields.io/badge/three.js-0.188-black?logo=threedotjs) ![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white) ![Claude](https://img.shields.io/badge/AI-Claude%20Haiku%205.5-D97757) ![Languages](https://img.shields.io/badge/Play%20in-Hinglish%20%7C%20English-2E8B57)
 
-We are always late, and bad at lying about it. Larpit lets you practise your excuses on a friend who remembers them. The twist: a good liar can win, but one honest message is often faster.
+[Overview](#overview) · [Screenshots](#screenshots) · [Getting started](#getting-started) · [How to play](#how-to-play) · [AI mode](#ai-mode) · [Architecture](#architecture) · [License](#license)
 
-## Run it
+</div>
 
-You need a recent version of Node.js.
+<!-- PLACEHOLDER: when they are ready, add the live game and demo video links here:
+**[Play the game](LIVE_URL)** · **[Watch the demo](VIDEO_URL)**
+-->
 
-```
+---
+
+## Overview
+
+It is 10:30. Cricket practice started at 10:30. Lalit has just fallen out of bed, and his friend Sam is already at the ground, calling.
+
+You play Lalit. You have until 11:00 to finish six short missions and reach the ground, while giving Sam excuses that agree with one another. Sam remembers what you claim, and becomes more suspicious with every weak answer.
+
+### The problem
+
+People who run late often send "on the way" from bed. They then have to remember that excuse, defend it, and invent the next one. Larpit turns this familiar habit into a game in which you can practise your excuses and see what each one costs.
+
+### The twist
+
+A skilled liar can win. However, telling the truth once costs only two game minutes, clears Sam's suspicion and quietens the phone. One honest message is often the faster route.
+
+### Features
+
+- **Six playable missions**, each with its own controls and time limit
+- **Three ways to bluff:** choose an excuse, type your own, or send a staged photo
+- **A friend who remembers:** typed replies are checked against your earlier claims when AI mode is on
+- **Four endings**, decided by your timing and honesty
+- **Two languages:** text and voices in Hinglish and English
+- **Player support:** key guide, pause menu, mission restart and on-screen buttons for touch
+- **Original 3D world:** characters, vehicles and places are built in code
+
+## Screenshots
+
+### Talking to Sam
+
+<p align="center">
+  <img src="docs/images/sam-chat.jpg" alt="Lalit on the phone in his room while the player types an excuse to Sam" width="800">
+</p>
+
+### The missions
+
+| 1. Brush | 2. Find your kit |
+|:---:|:---:|
+| <img src="docs/images/mission-1-brush.jpg" alt="Lalit brushing his teeth" width="400"> | <img src="docs/images/mission-2-kit.jpg" alt="Searching a wardrobe for blue jersey number 5" width="400"> |
+| **3. Clean and lace** | **4. Cross the road** |
+| <img src="docs/images/mission-3-shoes.jpg" alt="Lacing a clean shoe in number order" width="400"> | <img src="docs/images/mission-4-road.jpg" alt="Lalit crossing a road with buses, autos and a cow" width="400"> |
+| **5. Fake the photo** | **6. Run** |
+| <img src="docs/images/mission-5-photo.jpg" alt="Framing the cricket ground in a photo" width="400"> | <img src="docs/images/mission-6-run.jpg" alt="Lalit running along a busy street" width="400"> |
+
+### Along the way
+
+| Booking an auto | Reaching the ground |
+|:---:|:---:|
+| <img src="docs/images/book-an-auto.jpg" alt="Choosing an auto in a ride booking app" width="400"> | <img src="docs/images/ending-six.jpg" alt="Lalit celebrating a six" width="400"> |
+
+<!-- PLACEHOLDER: to add a screenshot, save it in docs/images/ and copy this line:
+<p align="center"><img src="docs/images/FILE_NAME.jpg" alt="DESCRIPTION" width="800"></p>
+-->
+
+## Getting started
+
+### Requirements
+
+- [Node.js](https://nodejs.org) 20.19 or later in version 20, or 22.12 and above
+- A modern desktop browser with WebGL. Google Chrome is recommended
+
+### Installation
+
+```bash
+git clone https://github.com/Samarth2commit/LarpIt.git
+cd LarpIt
 npm install
 npm run dev
 ```
 
-Open http://localhost:5173
+Open http://localhost:5173 in your browser.
 
-To let AI Sam judge lies you type, create a file called `.env.local` with your own key from the Claude Console:
+### Enable AI mode (optional)
+
+Create a file named `.env.local` in the project folder and add a key from the Claude Console:
 
 ```
 ANTHROPIC_API_KEY=your-key
 ```
 
-Without a key the game still works, and written replies take over.
+Restart the development server afterwards. Never commit this file. Without a key the game remains fully playable, using written replies.
 
-## Play
+### Commands
 
-| Task | Controls |
+| Command | Purpose |
 |---|---|
-| Brush | Hold Space and let go in the green, then ← and → in turn, then Space three times to rinse |
-| Find your kit | Arrows or WASD to run, Space to search. Or click a place. In the wardrobe, find blue jersey number 5 |
-| Shoes | Rub off the mud, click the holes 1 to 6 |
-| Cross the road | Arrow keys or WASD. Watch out for manholes |
-| Fake a photo | Drag or ← → to aim, Space to send. Keep the hostel out of it |
-| Run | Hold → to sprint, let go to breathe, Space to jump, ↓ to slide, C to change the camera |
+| `npm run dev` | Start the game and its local API |
+| `npm run build` | Create the production build in `dist/` |
+| `npm run preview` | Serve the production build, without the AI functions |
 
-The ring turns green, yellow, then red as time runs out. Drag to turn the camera in the room, on the road and in the run. Skip or Esc skips a scene.
+### Deployment
 
-On a phone, use the buttons on the screen. Reply to Sam by choosing an answer or typing your own.
+The project is structured for [Vercel](https://vercel.com). Import the repository, add `ANTHROPIC_API_KEY` as an environment variable if AI mode is required, and deploy. Files in `api/` run as server functions.
 
-- **Good lies** calm Sam down.
-- **Risky lies** make the next task shorter.
-- **Lies he can disprove** cost you time.
-- **The truth** costs two minutes, once. Then the phone goes quiet.
+## How to play
 
-There are four endings.
+Choose Hinglish or English on the first screen. Answer Sam when he calls, and finish each mission before its ring runs from green to red.
 
-Choose Hinglish or English on the first screen or in the pause menu. Press P to pause. If time runs out, the mission starts again.
-
-## Scoring
-
-| Verdict | Sam's suspicion (0 to 100) | Other cost |
+| Mission | Goal | Controls |
 |---|---|---|
+| 1. Brush | Brush, then rinse | Hold `Space` and release in the green, then `←` `→` in turn, then `Space` three times |
+| 2. Find your kit | Find your things and blue jersey number 5 | Arrow keys, `WASD` or click to move, `Space` to search |
+| 3. Clean and lace | Remove the mud and lace the shoe | Rub with the mouse, then click 1 to 6 |
+| 4. Cross the road | Reach the bus stop safely | Arrow keys or `WASD` |
+| 5. Fake the photo | Frame the ground and keep the hostel out | Drag or `←` `→` to aim, `Space` to send |
+| 6. Run | Reach the ground | Hold `→` to sprint, `Space` to jump, `↓` to slide, `C` for the camera |
+
+Press `P` to pause, change language or restart a mission. If a mission's time runs out, you can try it again.
+
+### Scoring
+
+Each reply to Sam receives a verdict:
+
+| Verdict | Sam's suspicion (0 to 100) | Additional cost |
+|---|:---:|---|
 | Believable | -10 | None |
 | Risky | +20 | Next mission is 15% shorter |
-| Contradiction | +25 | 1 game minute, next mission is 25% shorter |
-| Truth | Back to 0 | 2 game minutes, once |
+| Contradiction | +25 | 1 game minute, and the next mission is 25% shorter |
+| Truth | Reset to 0 | 2 game minutes, once |
 
-At 100, Sam catches you and you lose 3 minutes. One game minute is 12 real seconds. All numbers are in `src/data.js`.
+At 100, Sam catches you, which costs three game minutes. One game minute equals 12 real seconds. All values are kept in [`src/data.js`](src/data.js).
 
-## How the missions are checked
+### Endings
 
-The six missions are fixed, not made by AI. Game code checks each one, such as the right jersey, the lace order and what is in the photo. We used scripted key presses and mouse input to confirm that each mission can be won and that all four endings can be reached.
+| Ending | Outcome |
+|---|---|
+| **Master Larper** | You arrive on time and your story holds |
+| **Honestly Late** | You tell the truth and still get to bat |
+| **Caught, But Here** | You arrive, but Sam knows |
+| **Umpire Lalit** | You miss the start and carry the water |
 
 ## AI mode
 
-Claude Haiku 5.5 plays Sam. It gets your message, what you claimed earlier and what Sam can see, and must answer in a fixed format: believable, risky, caught or honest. The game code, not the AI, decides what that costs you. If the AI is slow or offline, written replies take over.
+When a key is configured, Claude Haiku 5.5 plays Sam in two places:
 
-## Voices
+1. **Judging typed excuses.** Claude receives the reply, Sam's question, up to 12 earlier claims with their times, and the facts Sam knows. It returns a verdict, Sam's reply, any contradiction and a follow-up question in a fixed JSON format.
+2. **Writing the ending.** Claude writes two short lines that tease the player about the stories they told.
 
-The spoken lines are Sarvam AI computer voices, already saved in `public/audio/v`, so the game needs no Sarvam key. To add a line, edit `src/lines.js` and `src/lang.js`, put `SARVAM_API_KEY` in `.env`, and run `node --env-file=.env scripts/voices.mjs`.
+The design follows three rules:
 
-## Models used
+- **The AI judges, and the game scores.** Claude selects a verdict. Game code sets every penalty.
+- **The key stays on the server.** The browser only contacts the project's own API, which also limits how often it can be called.
+- **The game never waits for long.** If a verdict takes more than three seconds or fails, a written reply is used.
 
-- **Claude Haiku 5.5** (Anthropic): judges typed lies and writes the ending lines while you play. This is a paid API.
-- **Sarvam AI Bulbul v3**: made the voices in advance. The game does not call it.
-- **Claude Code** helped write the code.
+## Architecture
 
-No free or open models are used.
+```mermaid
+flowchart LR
+    P[Player] --> G[Browser game<br/>three.js]
+    G -->|typed excuse and claims| A[Server functions<br/>api/]
+    A -->|structured request| C[Claude Haiku 5.5]
+    C -->|verdict and reply| A
+    A --> G
+    G -.->|slow, offline or no key| B[Written replies]
+    V[Sarvam AI voices<br/>made in advance] --> G
+```
 
-## Known limits
+### Technology
 
-- Without an Anthropic key, typed lies get written replies that do not check your earlier claims.
-- Tested in Chrome on a computer. Not tested in Firefox, Safari or on a real phone.
-- The difficulty may be too easy and still needs testing with real players.
+| Area | Technology |
+|---|---|
+| 3D graphics | three.js |
+| Language and build | JavaScript, HTML, CSS, Vite |
+| Live AI | Claude Haiku 5.5 through the Anthropic SDK |
+| Voices | Sarvam AI Bulbul v3, 112 lines in each language, saved as MP3 files |
+| Sound effects | Web Audio API |
 
-## Files
+Claude Code was used to help write the software. No free or open-weight AI models are used.
 
-- `src/`: the game. `data.js` holds every number, lie and ending
-- `api/` and `lib/`: server functions for Sam
-- [OVERVIEW.md](OVERVIEW.md): story and design
-- [IMPLEMENTATION.md](IMPLEMENTATION.md): how it is built
-- [CREDITS.md](CREDITS.md): sources
+### Project structure
+
+```
+LarpIt/
+├── api/            Server functions for Sam's verdicts and the ending lines
+├── lib/            Shared Claude client, input checks and request limits
+├── src/
+│   ├── tasks/      The six missions
+│   ├── data.js     Rules, excuses, scoring and endings
+│   ├── lang.js     Hinglish and English text
+│   └── main.js     Game start and story order
+├── public/audio/   Music and voices
+├── scripts/        Voice generation
+└── docs/           Images
+```
+
+## Quality checks
+
+The missions are fixed and are not generated by AI. Game code checks each result, such as the jersey chosen, the lace order and the contents of the photo.
+
+Scripted key presses and mouse input were used in Chrome to confirm that every mission can be completed and all four endings can be reached. Pausing, restarting, running out of time and playing without an AI key were also tested.
+
+### Known limitations
+
+- Live Claude replies have not yet been tested with a real key.
+- Without a key, typed excuses are not compared with earlier claims.
+- Firefox, Safari and physical phones have not been tested.
+- The difficulty has not been tuned with a wide group of players and may be too easy.
+
+## Documentation
+
+| Document | Contents |
+|---|---|
+| [OVERVIEW.md](OVERVIEW.md) | Story, characters and design |
+| [IMPLEMENTATION.md](IMPLEMENTATION.md) | Technical details |
+| [CREDITS.md](CREDITS.md) | Sources and licences |
+
+## Credits
+
+- Music by Kevin MacLeod ([incompetech.com](https://incompetech.com)), shortened and edited, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- Character voices generated with [Sarvam AI](https://www.sarvam.ai)
+
+See [CREDITS.md](CREDITS.md) for the full list.
+
+## License
+
+The source code is released under the [GNU General Public License v3.0](LICENSE). You may use, study, share and modify it. If you distribute a modified version, you must provide its source code under the same licence.
+
+The music and voice files are not covered by the GPL. They remain under the terms listed in [CREDITS.md](CREDITS.md).
