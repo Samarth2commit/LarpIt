@@ -1,13 +1,14 @@
 # Larpit: start here
 
-You are helping a small student team finish a browser game before **6:00 PM IST on 22 December 2026**. They plan to submit at 5:30 PM. The rough game already works. Improve it without breaking it.
+You are helping a small student team finish a browser game before **6:00 PM IST on 22 December 2026**. They plan to submit at 5:30 PM. The 3D game already works. Improve it without breaking it.
 
 ## Read in this order
 1. `STATUS.md`: what is done, what is next, known problems
 2. `CONTEXT.md`: rules, files and code contracts you must keep
 3. `OVERVIEW.md`: story, characters, tasks, lies, endings, art and animation
-4. `PHASES.md`: inputs, prerequisites, output and tests for each phase
-5. `PROMPTS.md`: the exact task for each step
+4. `IMPLEMENTATION.md`: how the 3D game is built and what is next
+5. `PHASES.md`: inputs, prerequisites, output and tests for each phase
+6. `PROMPTS.md`: the exact task for each step
 
 ## How to work
 - Do one prompt from `PROMPTS.md` at a time. Do not start the next phase until the "Move on when" line in `PHASES.md` is true.

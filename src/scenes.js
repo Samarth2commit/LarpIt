@@ -8,6 +8,7 @@ import { sfx } from './audio.js';
 
 const cap = document.getElementById('caption'), stage = document.getElementById('stage');
 export let sceneUpdate = null;
+export const rest = () => (sceneUpdate = null);
 const clamp = n => Math.max(0, Math.min(1, n)), mixN = (a, b, k) => a + (b - a) * k;
 const part = (t, a, b) => clamp((t - a) / (b - a));                                    // 0 to 1 between two moments
 const ease = k => k * k * (3 - 2 * k), out = k => 1 - (1 - k) ** 3, back = k => 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2;
@@ -58,7 +59,7 @@ export async function busLeaves() {
   roadWorld(); const a = vehicle('auto'); r.rotation.y = 0; r.position.set(1.1, .1, -5.4); lalit.play('wave'); lalit.face('happy'); extra(LOOKS.c, -1.6, -6.3, .4, 'laugh');
   await play(3.6, 'Fine. Auto. At least now the lie is true.', (t, once) => {
     const w = wide(), come = out(part(t, 0, 1.2)), go = part(t, 2.1, 3.6), x = mixN(-11, 1, come) + go * go * 13; a.g.position.set(x, Math.exp(-Math.max(0, t - 1.1) * 4) * Math.abs(Math.sin((t - 1.1) * 14)) * (t > 1.1 ? .18 : 0), -4); a.g.rotation.z = (t > 1 && t < 1.5 ? -.07 * Math.sin(part(t, 1, 1.5) * Math.PI) : 0) + Math.sin(go * Math.PI) * .09; a.roll(.12 * (come < 1 || go > 0 ? 1 : 0));
-    once('horn', .9, () => sfx('horn')); if (t > 1.3 && t < 1.9) { const k = part(t, 1.3, 1.8); r.position.set(1.1 - k * .3, .1 + Math.sin(k * Math.PI) * .5, mixN(-5.4, -4.1, k)); lalit.play('jump'); } once('in', 1.85, () => { r.visible = false; sfx('pop'); }); once('eng', 2.1, () => { sfx('engine'); puff(0, .4, -4, { c: 0x8d959b, n: 7, size: .16 }); }); look(-1.2, 2.1, .9 + (w - 1) * 5, .8, 1, -4.8);
+    once('horn', .9, () => sfx('horn')); if (t > 1.3 && t < 1.9) { const k = part(t, 1.3, 1.8); r.position.set(1.1 - k * .3, .1 + Math.sin(k * Math.PI) * .5, mixN(-5.4, -4.1, k)); r.scale.setScalar(1 - k * .45); lalit.play('jump'); } once('in', 1.85, () => { r.visible = false; sfx('pop'); }); once('eng', 2.1, () => { sfx('engine'); puff(0, .4, -4, { c: 0x8d959b, n: 7, size: .16 }); }); look(-1.2, 2.1, .9 + (w - 1) * 5, .8, 1, -4.8);
   });
 }
 export async function trafficJam() {
@@ -79,7 +80,7 @@ export async function arrive(kind) {
   const line = { master: 'Lalit has reached. Nobody suspects a thing…', honest: 'Late, but honest. Sam kept a spot.', caught: '"5 MINUTES! 5 MINUTES!"', late: 'The match has already started.' }[kind], red = lost ? ball(.07, 0xc0281c, 0, 1, -10) : null;
   await play(kind === 'master' ? 6 : 5, line, (t, once) => {
     const w = wide(), k = out(part(t, 0, 1.6));
-    if (lost) { r.position.set(mixN(-4.6, 2.6, part(t, 0, 5)), 0, .2); r.rotation.y = Math.PI / 2; lalit.play('carry', .9); lalit.face('sad'); const f = (t % 1.6) / 1.6; red.position.set(f * .5, 1.6 - Math.abs(Math.sin(f * 5)) * .8 * (1 - f), mixN(-10, -1, f)); once('aw', .6, () => sfx('lose')); once('six', 2.4, () => sfx('cheer')); }
+    if (lost) { r.position.set(mixN(-4.2, .9, part(t, 0, 5)), 0, .2); r.rotation.y = Math.PI / 2; lalit.play('carry', .9); lalit.face('sad'); const f = (t % 1.6) / 1.6; red.position.set(f * .5, 1.6 - Math.abs(Math.sin(f * 5)) * .8 * (1 - f), mixN(-10, -1, f)); once('aw', .6, () => sfx('lose')); once('six', 2.4, () => sfx('cheer')); }
     else {
       r.position.set(-.55, 0, mixN(5.4, -.9, k)); if (t < 1.5) { lalit.play('run'); r.rotation.y = Math.PI; } else { r.rotation.y = mixN(Math.PI, .25, ease(part(t, 1.5, 1.9))); }
       once('in', 1.6, () => { puff(-.55, .1, -.7); lalit.play(kind === 'caught' ? 'idle' : kind === 'honest' ? 'wave' : 'cheer'); lalit.face(kind === 'caught' ? 'sad' : 'happy'); sfx(kind === 'caught' ? 'bad' : 'win'); });

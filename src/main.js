@@ -28,7 +28,7 @@ function spam(ctx) {
 }
 function playTask(task) {
   return new Promise(res => {
-    const limit = task.limit * (1 - G.cut), extras = RULES.extraAt.filter(n => G.sus >= n).map((_, i) => limit * (.3 + i * .3)); G.cut = 0;
+    S.rest(); const limit = task.limit * (1 - G.cut), extras = RULES.extraAt.filter(n => G.sus >= n).map((_, i) => limit * (.3 + i * .3)); G.cut = 0;
     let t = limit, inst, finished = false;
     const end = won => {
       if (finished) return; finished = true; active = null; inst?.destroy(); $('spam').hidden = true; $('task').hidden = true; showPad([]); $('taskLayer').replaceChildren(); if (won) sfx('good');
@@ -46,6 +46,7 @@ async function game() {
     S.title(); await card('<h1>Larpit</h1><p>It is 10:30. Cricket was at 10:30. You are in bed.<br>Get ready, get there, and keep your lies straight.</p>', 'Wake up', 'title');
     await S.lastNight(); await S.wakeUp();
   }
+  else S.title();                                                                 // something to look at during the first call
   $('hud').hidden = false; let ending = show;
   if (!show) try {
     for (let i = from; i < TASKS.length; i++) {

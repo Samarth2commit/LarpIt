@@ -22,7 +22,7 @@ We are always late, and we say "5 minutes, I'm in the auto" while still in bed. 
 | 4. Road | Cross four lanes to the bus stop. A cow will not move. | Yes |
 | Bus leaves | He misses it by a second and takes an auto. The first lie is finally true. | No |
 | 5. Photo proof | Frame the cricket ground, keep the hostel out of the shot. | Yes |
-| Traffic jam | "Forget it. I'll run." Not built yet. | No |
+| Traffic jam | "Forget it. I'll run." | No |
 | 6. Run | Sprint, breathe, jump. | Yes |
 | The ground | One of four endings. | No |
 
@@ -54,7 +54,7 @@ Every ending closes with "From tomorrow, no more larping", then "Tomorrow, 7 AM?
 Simple English with a little Hinglish that anyone can follow. Jokes are about being late, never about a person's looks or background. Nobody gets hurt in traffic: a hit means a honk and one lane back.
 
 ## Look
-Sunny, flat, low-poly and chunky. Auto yellow and green, bus red, jersey blue, sky blue, sand. Big readable signs. The phone is always visible.
+Fully 3D: sunny, toon-shaded, low-poly and chunky, with big heads and simple faces. Auto yellow and green, bus red, jersey blue, sky blue, sand. Big readable signs. The phone is always visible.
 
 ## Animation
 | Clip | Plays | Used in | If missing |
@@ -71,4 +71,4 @@ Sunny, flat, low-poly and chunky. Auto yellow and green, bus red, jersey blue, s
 - The game moves Lalit, so clips must stay in place.
 - Scenes last 6 seconds at most and can always be skipped.
 - With reduced motion on: no camera shake and no spinning.
-- If no model works by 3:20 PM, keep the box Lalit. It already does all seven movements.
+- The built-in Lalit already does all seven, plus hail, tired, sit, sleep, wave, point, laugh, carry and phone. A `lalit.glb` file is optional.

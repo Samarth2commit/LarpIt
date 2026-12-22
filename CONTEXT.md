@@ -1,7 +1,7 @@
 # Larpit: project context
 
 ## What it is
-Larpit is a 4-minute browser game for the Larpathon hackathon (deadline 6:00 PM IST, 22 Dec 2026). Lalit wakes at 10:30 for a 10:30 cricket session. The player gets him ready and to the ground before 11:00 while answering his friend Sam, who gets more suspicious with every bad lie. The real problem: we are always late, and we lie about it. The lesson: one honest message often costs less than defending a lie.
+Larpit is a 4-minute 3D browser game for the Larpathon hackathon (deadline 6:00 PM IST, 22 Dec 2026). Lalit wakes at 10:30 for a 10:30 cricket session. The player gets him ready and to the ground before 11:00 while answering his friend Sam, who gets more suspicious with every bad lie. The real problem: we are always late, and we lie about it. The lesson: one honest message often costs less than defending a lie.
 
 ## Judging
 Working product 40%, AI use 30%, speed and scope 20%, demo clarity 10%.
@@ -23,24 +23,33 @@ Last night's chat > wake up, 14 missed calls, tumble (chakkar) > 1 Brush > 2 Roo
 - Endings: master, honest, caught, late.
 
 ## Tech
-Vite, plain JavaScript modules, three.js 0.188. No framework, no TypeScript. Run with: npm run dev. Build with: npm run build. Hosting: Vercel, with server functions in api/.
+Vite, plain JavaScript modules, three.js 0.188, and @anthropic-ai/sdk on the server only. No framework, no TypeScript. Run with: npm run dev. Build with: npm run build. Hosting: Vercel, with server functions in api/.
 
 ## Files
 - index.html: page structure
-- src/data.js: every number, reply, message and ending
+- src/data.js: every number, reply, message, fact and ending
 - src/state.js: G (game state), clock, suspicion, HUD
-- src/phone.js: chat, reply buttons, playBeat(beat)
+- src/phone.js: chat, reply buttons, typed lies, playBeat(beat), roast(ending)
 - src/input.js: keyboard and on-screen buttons
-- src/stage.js: three.js scene, stand-in Lalit, GLB loader, box/sign/vehicle helpers
-- src/scenes.js: lastNight, wakeUp, busLeaves, arrive
+- src/audio.js: sfx(name), voice(name), mute button
+- src/stage.js: renderer, lights, camera, shapes, bake, particles, picking
+- src/people.js: person(), lalit, the crowd, movements (CLIPS), Sam's portraits, optional GLB loader
+- src/props.js: vehicles, street, bedroom, bathroom, cricket ground
+- src/scenes.js: title, lastNight, wakeUp, busLeaves, trafficJam, arrive
 - src/tasks/*.js: brush, room, shoes, road, photo, run
 - src/main.js: game loop, playTask, order of play
-- public/models/, public/audio/: assets. api/: server functions (empty at first)
+- api/sam.js, api/roast.js, api/health.js: server functions. lib/claude.js: the AI call and limits
+- vite.config.js: serves api/ on localhost
+- progress.html: progress page with pictures, localhost only
 
 ## Contracts to keep
+- The game is fully 3D. Tasks draw in the three.js scene and use HTML only for text, bars and buttons.
 - A task is: export default function (ctx) { return { update(dt) {}, destroy() {} } }. Call ctx.done() to win. Ignore input when ctx.blocked is true. Put HTML in ctx.layer.
-- Lalit is controlled only by lalit.play(name, speed), lalit.root.position and lalit.root.rotation. Names: idle, walk, run, jump, fall, brush, cheer. He is about 1.75 units tall, feet at y = 0, facing +Z.
-- Add ?task=1 to ?task=6 to the URL to jump to a task.
+- Start every place with newWorld(). It clears the old one and resets Lalit. Hide him with lalit.root.visible = false when he is not in the shot.
+- Build still scenery inside still(() => {...}). Mark anything that moves with live(group()).
+- Lalit is controlled only by lalit.play(name, speed), lalit.face(mood), lalit.root.position and lalit.root.rotation. He is 1.75 units tall, feet at y = 0, facing +Z.
+- The code decides time and suspicion, never the AI.
+- Add ?task=1 to ?task=6, or ?ending=master, honest, caught or late, to jump ahead.
 
 ## Rules for the AI assistant
 1. Read the files you will change before editing. Make the smallest change that works.

@@ -2,6 +2,8 @@
 
 Deadline: 6:00 PM IST, 22 December 2026. Submit at 5:30 PM. Do not start a phase until the one before it is clear, except Phase 5, which runs beside Phase 4 once Prompt 5 is done.
 
+Current state of each phase: STATUS.md. The look is fully 3D, made in code, so Phase 4 no longer needs model files.
+
 Files go in public/models/ and public/audio/. Never paste an AI key in chat or code.
 
 ## Phase 1: playable base

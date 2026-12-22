@@ -2,6 +2,8 @@
 
 Use them in order. Start each new AI chat with the context prompt.
 
+Already done in code: Prompts 2, 3, 5, 6 and 7. Still useful: 1 (go live), 4 (only if you add your own model), 8 and 9. The five test lies in Prompt 2 still have to be run with a real key.
+
 ## Prompt 0: context
 
 If your AI can open the project folder, say: "Read AGENTS.md and follow it." If not, paste all of CONTEXT.md and OVERVIEW.md.
