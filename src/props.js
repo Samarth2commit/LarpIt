@@ -111,17 +111,29 @@ export function roadWorld() {
 
 // ---------- indoors ----------
 export function bathroom() {
-  newWorld({ top: '#d8f0ea', low: '#d8f0ea', fog: false });
-  return still(() => {
-    box(9, .1, 7, 0x7fb3aa, 0, -.05, -.6); box(9, 5, .2, 0xeef7f3, 0, 2.5, -2.6); box(9, .16, .22, 0x3fa7b5, 0, 1.55, -2.59); for (let i = -8; i < 9; i++) box(.025, 5, .22, 0xd0e4de, i * .55, 2.5, -2.585); for (let i = 1; i < 9; i++) box(9, .025, .22, 0xd0e4de, 0, i * .55, -2.585);
-    // shower, toilet, window, shelf, towel
-    cyl(.03, .03, 2.3, 0xb8c2c8, 1.9, 1.9, -2.4, undefined, 8); cyl(.2, .1, .12, 0xb8c2c8, 1.9, 3.05, -2.15); box(.06, .06, .4, 0xb8c2c8, 1.9, 3.12, -2.3); box(.06, 3.4, 1.6, 0xbfe3ee, 1.15, 1.7, -1.8); cyl(.24, .19, .4, 0xe5892a, 2.1, .2, -1.7); ring(.23, .015, 0xffffff, 2.1, .42, -1.7);
-    box(.6, .7, .28, 0xffffff, -1.75, .95, -2.35); cyl(.3, .2, .45, 0xffffff, -1.75, .25, -1.95); cyl(.33, .33, .07, 0xf2efe6, -1.75, .5, -1.92); box(1.1, .9, .06, 0xffffff, -.35, 3.05, -2.47); box(.95, .75, .08, glow(0xaee3f7), -.35, 3.05, -2.46);
-    box(.9, .07, .3, 0x8a5a34, -1.7, 2.1, -2.35); [[0xe26d8f, .3], [0x2c8a55, .24], [0xf2c230, .34]].forEach(([c, h], i) => cyl(.07, .07, h, c, -2 + i * .28, 2.13 + h / 2, -2.35, undefined, 10)); box(.75, .95, .07, 0xd8604a, .55, 1.95, -2.42); box(.9, .05, .1, 0xb8c2c8, .55, 2.45, -2.42);
+  newWorld({ top: '#d8f0ea', low: '#d8f0ea', fog: false }); const P = {}, T = [0xe9f6f2, 0xdff0eb, 0xf2faf7], B = [0x4fb0bb, 0x45a3ae, 0x5bbccb], back = -2.6, dx = -1.75;
+  // one real tile at a time: blue below, white above, a yellow line between them
+  const tiles = (put, from, to, low = 0) => { for (let i = 0, u = from + .25; u < to; i++, u += .5) for (let y = low + .25, k = 0; y < 4.2; y += .5, k++) { const c = y < 1.5 ? B : T; put(u, y, c[(i * 2 + k * 3 + ((i * k) % 2)) % 3]); } };
+  still(() => {
+    box(7.6, .1, 6, 0x5f958c, 0, -.06, -.1); for (let i = 0; i < 15; i++) for (let k = 0; k < 11; k++) box(.48, .02, .48, (i + k) % 2 ? 0xcfe5df : 0x86bdb3, -3.5 + i * .5, 0, -2.35 + k * .5);
+    box(1.2, 4.4, .1, 0xc4dcd5, -3, 2.2, back - .06); box(4.9, 4.4, .1, 0xc4dcd5, 1.25, 2.2, back - .06); box(1.25, 1.9, .1, 0xc4dcd5, dx, 3.43, back - .06); for (const x of [-3.65, 3.65]) box(.1, 4.4, 6, 0xc4dcd5, x, 2.2, -.1);
+    const flat = (u, y, c) => box(.48, .48, .04, c, u, y, back); tiles(flat, -3.6, -2.4); tiles(flat, -1.1, 3.5); tiles(flat, -2.4, -1.4, 2.5); for (const x of [-3.58, 3.58]) tiles((u, y, c) => box(.04, .48, .48, c, x, y, u), -2.6, 2.4);
+    box(1.2, .09, .05, 0xffd257, -3, 1.5, back + .02); box(4.7, .09, .05, 0xffd257, 1.25, 1.5, back + .02); for (const x of [-3.56, 3.56]) box(.05, .09, 5, 0xffd257, x, 1.5, -.1);
+    // door frame, and the bedroom behind it
+    for (const s of [-1, 1]) box(.12, 2.6, .24, 0x6d4526, dx + s * .63, 1.3, back + .02); box(1.38, .14, .24, 0x6d4526, dx, 2.6, back + .02); box(3, 3, .1, glow(0xf3cf96), dx, 1.5, -5); box(3, 1.2, .12, glow(0x4f9a94), dx, .6, -4.98); box(3, .06, 2.4, 0xb9804f, dx, -.03, -3.8); box(.7, .9, .05, glow(0xd8604a), dx + .1, 1.9, -4.92);
+    // shower corner with a curtain, bucket and mug
+    box(1.7, .12, 1.5, 0xffffff, 2.7, .06, -1.85); cyl(.03, .03, 2.3, 0xb8c2c8, 2.6, 1.95, -2.5, undefined, 8); cyl(.24, .1, .12, 0xb8c2c8, 2.6, 3.05, -2.15); box(.06, .06, .4, 0xb8c2c8, 2.6, 3.12, -2.35); cyl(.025, .025, 1.7, 0xb8c2c8, 1.85, 3.2, -1.8, undefined, 8).rotation.x = Math.PI / 2; for (let i = 0; i < 6; i++) box(.1, 2.75, .13, i % 2 ? 0xf28f7c : 0xffe9d8, 1.85 + (i % 2) * .05, 1.8, -2.5 + i * .13);
+    cyl(.27, .21, .45, 0xe5892a, 2.35, .34, -1.45); ring(.26, .02, 0xffffff, 2.35, .57, -1.45).rotation.x = Math.PI / 2; cyl(.1, .08, .16, 0xd8402f, 2.5, .62, -1.4); cyl(.3, .3, .85, 0xffffff, 3.25, 3.3, -2.2); cyl(.31, .31, .08, 0xd8402f, 3.25, 3, -2.2);
+    // window, towel, shelf, plant, mat and slippers
+    box(1.15, .95, .06, 0x8a5a34, .95, 3.05, back + .04); box(1, .8, .08, glow(0xaee3f7), .95, 3.05, back + .05); box(.05, .8, .1, 0x8a5a34, .95, 3.05, back + .06); cyl(.02, .02, .95, 0xb8c2c8, .95, 2.3, back + .12, undefined, 8).rotation.z = Math.PI / 2; box(.6, .85, .06, 0xd8604a, .9, 1.9, back + .12); box(.61, .08, .07, 0xffffff, .9, 1.62, back + .12);
+    box(.9, .06, .28, 0x8a5a34, -3.05, 2.15, back + .16); [[0xe26d8f, .3], [0x2c8a55, .24], [0xf2c230, .34]].forEach(([c, h], i) => cyl(.07, .07, h, c, -3.3 + i * .25, 2.18 + h / 2, back + .16, undefined, 10)); box(.62, .72, .26, 0xffffff, -3.1, 1.02, back + .2); cyl(.29, .2, .42, 0xffffff, -3.1, .24, -2.02); cyl(.32, .32, .07, 0xf2efe6, -3.1, .48, -2);
+    cyl(.55, .55, .04, 0xe26d8f, -.1, .03, -.75, undefined, 28).scale.z = .7; cyl(.4, .4, .045, 0xffd9e2, -.1, .032, -.75, undefined, 28).scale.z = .7; for (const x of [-1.05, -.82]) box(.16, .05, .34, 0x2463b0, x, .04, -1.5).rotation.y = .3;
     // the sink sits between him and us: we are the mirror
-    box(2.6, .14, .55, 0xffffff, 0, .86, .62); cyl(.42, .34, .16, 0xdfeceb, 0, .91, .6); cyl(.36, .3, .05, 0xc4dcdb, 0, .99, .6); cyl(.035, .035, .3, 0xb8c2c8, .55, 1.05, .6, undefined, 8); cyl(.03, .03, .3, 0xb8c2c8, .42, 1.19, .6, undefined, 8).rotation.z = 1.4;
+    box(2.6, .14, .55, 0xffffff, 0, .86, .62); box(2.5, .7, .4, 0x3fa7b5, 0, .45, .58); for (const x of [-.8, 0, .8]) box(.72, .56, .42, 0x5bbccb, x, .45, .58); cyl(.42, .34, .16, 0xdfeceb, 0, .91, .6); cyl(.36, .3, .05, 0xc4dcdb, 0, .99, .6); cyl(.035, .035, .3, 0xb8c2c8, .55, 1.05, .6, undefined, 8); cyl(.03, .03, .3, 0xb8c2c8, .42, 1.19, .6, undefined, 8).rotation.z = 1.4;
     cyl(.09, .08, .22, 0x3fa7b5, -.75, 1.04, .62); box(.3, .07, .1, 0xffffff, -1.05, .97, .66); box(.08, .08, .11, 0xd8402f, -.88, .97, .66); cyl(.06, .08, .24, 0xe5a52a, .95, 1.05, .6);
   });
+  // the same blue door as in the bedroom, on a hinge. It opens into the bathroom
+  P.door = live(group()); P.door.position.set(dx - .56, 0, back + .04); box(1.12, 2.5, .08, 0x3fa7b5, .56, 1.27, 0, P.door); for (const y of [.72, 1.82]) box(.8, .78, .1, 0x5bbccb, .56, y, 0, P.door); ball(.06, 0xf2c230, 1, 1.2, .08, P.door); box(.34, .04, .04, 0x6d4526, .56, 2.3, .07, P.door); box(.42, .8, .06, 0xffffff, .56, 1.86, .09, P.door); box(.42, .1, .07, 0x2463b0, .56, 1.6, .09, P.door); bake(P.door); P.door.rotation.y = -.3; return P;
 }
 
 // ---------- the ground ----------

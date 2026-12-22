@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { box, ball, cyl, ring, ext, group, live, bake, still, newWorld, look, camera, toScreen, pointer, puff, glow } from '../stage.js';
 import { lalit } from '../people.js';
 import { sfx } from '../audio.js';
+import { tr } from '../lang.js';
 export default function (ctx) {
   newWorld({ top: '#ffe2ad', low: '#e0a35e', fog: false }); lalit.root.visible = false; const tall = camera.aspect < 1;
   still(() => { box(16, .1, 9, 0xb9804f, 0, -.05, 0); for (let i = -4; i < 5; i++) box(16, .012, .04, 0x9a673c, 0, .005, i); box(16, 6, .2, 0xf0cf98, 0, 3, -3.4); box(4.6, .03, 2.7, 0x2f8277, 0, .015, 0); box(4.4, .035, 2.5, 0x3a9a8d, 0, .018, 0); ball(.3, 0xf2c230, 2.6, .25, 1, undefined, 1.4, .8, 1); cyl(.35, .3, .6, 0xd8402f, -2.7, .3, -1.2); });
@@ -38,7 +39,7 @@ export default function (ctx) {
   const onUp = () => (down = false);
   L.addEventListener('pointerdown', onDown); L.addEventListener('pointermove', onMove); L.addEventListener('pointerup', onUp); L.addEventListener('pointercancel', onUp);
   return {
-    update() { const ok = clean(); text.textContent = ok ? 'Now lace it: 1 to 6' : `Rub the mud off: ${left()} left`; dots.forEach((b, i) => { const s = toScreen(holes[i]); b.style.left = s[0] + 'px'; b.style.top = s[1] + 'px'; b.className = 'hole' + (!ok ? ' wait' : i < next ? ' done' : i === next ? ' next' : ''); }); },
+    update() { const ok = clean(); text.textContent = ok ? tr('Now lace it: 1 to 6') : `${tr('Rub the mud off')}: ${left()} ${tr('left')}`; dots.forEach((b, i) => { const s = toScreen(holes[i]); b.style.left = s[0] + 'px'; b.style.top = s[1] + 'px'; b.className = 'hole' + (!ok ? ' wait' : i < next ? ' done' : i === next ? ' next' : ''); }); },
     destroy() { L.removeEventListener('pointerdown', onDown); L.removeEventListener('pointermove', onMove); L.removeEventListener('pointerup', onUp); L.removeEventListener('pointercancel', onUp); },
   };
 }

@@ -4,7 +4,9 @@ import { box, ball, cyl, look, camera, puff, glow, group, live, bake, shake } fr
 import { bathroom } from '../props.js';
 import { lalit } from '../people.js';
 import { onPress, showPad, held } from '../input.js';
-import { sfx, speak, dur } from '../audio.js';
+import { sfx, speak } from '../audio.js';
+import { later } from '../state.js';
+import { tr, setText } from '../lang.js';
 const SPOTS = [[-.075, 'Left side'], [.075, 'Right side'], [0, 'Front']];                        // seen from the mirror
 export default function (ctx) {
   bathroom(); lalit.root.position.set(0, 0, 0); lalit.play('mirror'); lalit.face('sleep'); const rig = lalit.rig, head = rig.J.head, hand = new THREE.Vector3(), tall = camera.aspect < 1;
@@ -22,7 +24,7 @@ export default function (ctx) {
   let phase = 'paste', squeeze = 0, zone = 0, last = '', at = 0, x = 0, want = 0, side = 1, rinse = 0, t = 0, over = 0, awake = 0, down = null; const blobs = [];
   const splash = () => { if (blobs.length > 18) return; const w = camera.aspect * .3; for (let i = 0; i < 4; i++) { const b = ball(.02 + Math.random() * .03, glow(0xffffff), (Math.random() - .5) * w * 2, (Math.random() - .3) * .5, -.95, camera, 1, 1.2, .3); b.castShadow = false; blobs.push(b); } };
   const pads = () => showPad(phase === 'scrub' ? [['←', 'ArrowLeft'], ['→', 'ArrowRight']] : [[phase === 'paste' ? 'Hold to squeeze' : 'Rinse', 'Space']]);
-  const start = p => { phase = p; pads(); good.hidden = needle.hidden = p !== 'paste'; bar.hidden = p === 'paste'; if (p === 'scrub') { hint.textContent = 'Left, right, left, right: keys or drag'; tube.visible = false; lalit.face('calm'); } if (p === 'rinse') { hint.textContent = 'Space 3 times to rinse'; water.visible = true; sfx('water'); } };
+  const start = p => { phase = p; pads(); good.hidden = needle.hidden = p !== 'paste'; bar.hidden = p === 'paste'; if (p === 'scrub') { setText(hint, 'Left, right, left, right: keys or drag'); tube.visible = false; lalit.face('calm'); } if (p === 'rinse') { setText(hint, 'Space 3 times to rinse'); water.visible = true; sfx('water'); } };
   const pressed = () => held.has('Space') || (down && phase === 'paste');
   const letGo = () => { if (phase !== 'paste' || squeeze <= .05) return; const ok = squeeze >= .62 && squeeze <= .82; if (ok) { ctx.float('Perfect squeeze', 'good'); sfx('good'); clean.fill(.2); } else if (squeeze > .82) { ctx.float('Too much paste!', 'warn'); sfx('splash'); splash(); } else { ctx.float('Tiny bit. Scrub more', 'warn'); sfx('pop'); } start('scrub'); };
   const stroke = d => {
@@ -35,19 +37,19 @@ export default function (ctx) {
     if (ctx.blocked) return; const k = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' }[c]; if (k) return stroke(k);
     if (c === 'Space' && phase === 'rinse') {
       rinse++; sfx('splash'); puff(0, 1.35, .3, { c: 0xbfeaf7, n: 16, size: .035, speed: 1.6, up: 1.2, gravity: 6 }); foam.splice(0, 9).forEach(f => f.removeFromParent()); lalit.face('shock');
-      if (rinse === 3) { phase = 'done'; showPad([]); foam.splice(0).forEach(f => f.removeFromParent()); blobs.splice(0).forEach(b => b.removeFromParent()); water.visible = false; brush.visible = false; rig.reach = null; lalit.play('show'); lalit.face('happy'); sfx('win'); speak('Aaah. Fresh!'); for (const s of [-.1, .02, .1]) puff(s, 1.4, .34, { c: 0xffffff, n: 4, size: .022, speed: .5, up: .5, life: .9 }); setTimeout(ctx.done, 1500); }
+      if (rinse === 3) { phase = 'done'; showPad([]); foam.splice(0).forEach(f => f.removeFromParent()); blobs.splice(0).forEach(b => b.removeFromParent()); water.visible = false; brush.visible = false; rig.reach = null; lalit.play('show'); lalit.face('happy'); sfx('win'); speak('Aaah. Fresh!'); for (const s of [-.1, .02, .1]) puff(s, 1.4, .34, { c: 0xffffff, n: 4, size: .022, speed: .5, up: .5, life: .9 }); later(1500, ctx.done); }
     }
   });
   L.onpointerdown = e => { down = [e.clientX, 0]; if (phase === 'rinse') { held.add('Space'); held.delete('Space'); offTap(); } };
   const offTap = () => dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' })) && dispatchEvent(new KeyboardEvent('keyup', { code: 'Space' }));
   L.onpointermove = e => { if (!down || ctx.blocked) return; const d = e.clientX - down[0], s = Math.sign(d); down[0] = e.clientX; if (s !== Math.sign(down[1])) down[1] = 0; down[1] += d; if (Math.abs(down[1]) > 34) stroke(down[1] < 0 ? 'l' : 'r'); };
-  L.onpointerup = L.onpointercancel = () => { down = null; letGo(); }; start('paste'); text.textContent = 'Toothpaste';
+  L.onpointerup = L.onpointercancel = () => { down = null; letGo(); }; start('paste'); text.textContent = tr('Toothpaste');
   let was = false;
   return {
     update(dt) {
       t += dt;
       if (phase === 'paste') { const p = pressed() && !ctx.blocked; if (p) { squeeze = Math.min(1, squeeze + dt * .75); paste.scale.setScalar(.1 + squeeze * 1.3); } else if (was) letGo(); was = p; needle.style.left = squeeze * 97 + '%'; if (squeeze >= 1) letGo(); }
-      const v = clean[Math.min(2, zone)]; text.textContent = { paste: 'Toothpaste', scrub: SPOTS[Math.min(2, zone)][1], rinse: 'Rinse', done: 'Sparkling!' }[phase]; bar.style.width = (phase === 'scrub' ? v : phase === 'rinse' ? rinse / 3 : 1) * 100 + '%';
+      const v = clean[Math.min(2, zone)]; text.textContent = tr({ paste: 'Toothpaste', scrub: SPOTS[Math.min(2, zone)][1], rinse: 'Rinse', done: 'Sparkling!' }[phase]); bar.style.width = (phase === 'scrub' ? v : phase === 'rinse' ? rinse / 3 : 1) * 100 + '%';
       teeth.forEach((m, i) => m.material.color.lerpColors(yellow, white, Math.min(1, clean[zoneOf(i)])));
       if (performance.now() - at > 260) want *= .9; x += (want - x) * Math.min(1, dt * 24); head.updateWorldMatrix(true, false);
       if (phase === 'paste') { brush.position.set(-.1, 1.12, .42); brush.rotation.set(1.35, 0, 0); tube.position.set(-.052, 1.33 - squeeze * .02, .42); tube.scale.set(1 - squeeze * .35, 1, 1); }

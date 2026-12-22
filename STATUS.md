@@ -11,7 +11,7 @@ Update this file after every prompt. Newest entry first.
 - Phase 1: playable base.
 - Phase 3: typed lies, claims memory, contradiction display, ending roast, written backup. Tested only with no key.
 - Phase 4: 3D people, vehicles, places, animated scenes, four different endings.
-- Phase 5: sound effects, mute button, 107 spoken lines (Sarvam, male voices), four music loops, street noise.
+- Phase 5: sound effects, mute button, 112 spoken lines in Hinglish and in English (Sarvam, male voices), four music loops, street noise.
 - Opening film, bathroom dash, auto booking, ride and traffic films. Full-screen game with a phone that pops up.
 - New Brush, Room with wardrobe, longer Road and Run. Coloured timer. Camera can be turned by dragging (Room, Road, Run, Photo).
 
@@ -27,6 +27,7 @@ Update this file after every prompt. Newest entry first.
 ## Log
 | Time | Who | What changed | Tested |
 |---|---|---|---|
+| 22 Dec, 4:30 PM | Claude | Hinglish or English (text and voices), pause, mission restart, key guide for new players, new bathroom with a real door, cricket film | Real mouse and keys in three overlapping parts (opening, brush, phone reply and Room start in English; Room to booking in Hinglish; bus to the Master ending in English), pause in a task, film, phone and pop-up, restart, Late ending restart. Phone layout only looked at. English voices not listened to |
 | 22 Dec, afternoon | Claude | Full 3D rebuild, AI Sam, scenes, sound, docs | Automated: each task won with keyboard or mouse, all four endings, 1280x720 and 390x780 |
 | 22 Dec, 3:34 PM | Claude | README, IMPLEMENTATION, PHASES and progress page brought up to date | Real mouse and keys, no shortcuts inside tasks, in three overlapping parts: opening to Room, Room (mouse only) to booking, bus to the Master ending with "Online" refused then cash |
 | 22 Dec, 3:20 PM | Claude | Opening film, voices, music, pop-up phone, new Brush, Room, Road, Run, booking, traffic, coloured timer | Real key presses: Brush, Room, Road, Photo, Run. All four endings. 1280x720 and 390x780 |

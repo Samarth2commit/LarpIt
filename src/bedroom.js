@@ -22,7 +22,10 @@ export function bedroom(night = false) {
     for (let i = 0; i < 15; i++) for (let k = 0; k < 4; k++) box(3.08, .06, .6, [0xb9804f, 0xc18a58, 0xb0774a, 0xbb8452][(i * 3 + k * 5) % 4], -4.65 + k * 3.1 + (i % 2) * .03, -.03, -4.2 + i * .62);
     box(13, .1, 10, 0x7a4e2b, 0, -.1, 0);
     box(12.4, 4.8, .2, 0xf5d9a8, 0, 2.4, -4.6); box(12.4, 1.25, .24, 0x4f9a94, 0, .62, -4.59); box(12.4, .07, .3, 0xfff4e0, 0, 1.27, -4.58); box(12.4, .16, .3, W, 0, .08, -4.56);
-    box(.2, 4.8, 9.4, 0xeccb95, -6, 2.4, 0); box(.24, 1.25, 9.4, 0x458a85, -5.99, .62, 0); box(.3, .07, 9.4, 0xfff4e0, -5.98, 1.27, 0); box(.3, .16, 9.4, W, -5.97, .08, 0);
+    // the side wall has a real doorway, and a real bathroom behind it
+    for (const [z, d] of [[-2.125, 5.15], [3.225, 2.95]]) { box(.2, 4.8, d, 0xeccb95, -6, 2.4, z); box(.24, 1.25, d, 0x458a85, -5.99, .62, z); box(.3, .07, d, 0xfff4e0, -5.98, 1.27, z); box(.3, .16, d, W, -5.97, .08, z); } box(.2, 2.05, 1.3, 0xeccb95, -6, 3.78, 1.1);
+    box(3, .06, 2.6, 0x7fb3aa, -7.6, -.03, 1.1); for (let i = 0; i < 6; i++) for (let k = 0; k < 5; k++) if ((i + k) % 2) box(.48, .062, .48, 0xa9d0c8, -6.36 - i * .5, -.028, .1 + k * .5); box(.1, 3, 2.8, glow(0xd9f1ea), -9.05, 1.5, 1.1); for (const z of [-.15, 2.35]) box(3, 3, .1, glow(0xc3e4db), -7.6, 1.5, z); box(3, .1, 2.6, 0xeef7f3, -7.6, 2.95, 1.1);
+    for (let i = 1; i < 6; i++) box(.11, .02, 2.6, glow(0xb4d8ce), -9.04, i * .5, 1.1); box(.12, 1, .9, glow(0xf4feff), -8.98, 1.75, 1.1); box(.1, 1.12, 1.02, 0x3fa7b5, -9.0, 1.75, 1.1); box(.5, .14, .9, 0xffffff, -8.7, .9, 1.1); box(.2, .85, .25, 0xffffff, -8.8, .43, 1.1); ball(.13, glow(0xfffbe0), -8.9, 2.5, 1.1);
     // window with curtains, view of the city
     box(2.3, 2, .12, W, .2, 2.75, -4.5); box(2.05, 1.75, .13, glow(night ? 0x16224a : 0x9fdcf5), .2, 2.75, -4.48);
     for (const [x, h] of [[-.5, .5], [-.1, .8], [.35, .6], [.8, .95]]) box(.36, h, .02, glow(night ? 0x0d1634 : 0x7bb9d4), x, 1.9 + h / 2, -4.4);

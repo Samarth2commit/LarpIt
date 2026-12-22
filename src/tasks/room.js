@@ -6,6 +6,8 @@ import { bat } from '../props.js';
 import { lalit } from '../people.js';
 import { onPress, showPad, axis, isHeld } from '../input.js';
 import { sfx, speak, dur } from '../audio.js';
+import { later } from '../state.js';
+import { tr, setText } from '../lang.js';
 // x, z = where he stands. fx, fz = what he looks at. open = how the place moves, k goes from 0 to 1
 const SPOTS = [
   { n: 'Bed', x: -3.5, z: -2.05, fx: -3.6, fz: -3.4, y: .9, open: (P, k) => { P.blanket.position.y = .72 + k * .75; P.blanket.rotation.x = -k * .7; P.pillow.rotation.z = k * .6; } },
@@ -31,9 +33,9 @@ export default function (ctx) {
   const L = ctx.layer; L.innerHTML = `<div class="found">${ITEMS.map(i => `<span>${i[0]}</span>`).join('')}<span>👕</span></div><div class="tag" hidden></div>`; const found = L.firstChild, tag = L.lastChild, v = new THREE.Vector3();
   const mark = live(group()); ring(.34, .035, glow(0xffd257), 0, .05, 0, mark).rotation.x = Math.PI / 2; const pads = () => showPad(mode === 'room' ? [['←', 'ArrowLeft'], ['↑', 'ArrowUp'], ['↓', 'ArrowDown'], ['→', 'ArrowRight'], ['Search', 'Space']] : [['←', 'ArrowLeft'], ['Take it', 'Space'], ['→', 'ArrowRight']]); pads();
   const near = () => { let b = null, d = 1.05; for (const s of [...spots, closet]) { if (s.seen || (s.closet && wardrobeDone)) continue; const q = Math.hypot(s.x - r.position.x, s.z - r.position.z); if (q < d) { d = q; b = s; } } return b; };
-  const got = i => { found.children[i].className = 'on'; n++; if (n === 4) { lalit.play('cheer'); setTimeout(ctx.done, 900); busy = 9; } };
+  const got = i => { found.children[i].className = 'on'; n++; if (n === 4) { lalit.play('cheer'); later(900, ctx.done); busy = 9; } };
   const search = s => {
-    goal = null; if (s.closet) { mode = 'closet'; pads(); r.visible = false; sfx('door'); document.getElementById('hint').textContent = '← → to look through · Space to take'; setTimeout(() => { speak('Blue jersey. Number 5. Kahan hai?'); }, 250); return; }
+    goal = null; if (s.closet) { mode = 'closet'; pads(); r.visible = false; sfx('door'); setText(document.getElementById('hint'), '← → to look through · Space to take'); later(250, () => speak('Blue jersey. Number 5. Kahan hai?')); return; }
     busy = 1; s.on = true; face = Math.atan2(s.fx - s.x, s.fz - s.z); r.position.set(s.x, 0, s.z); lalit.play('search'); sfx('drag'); s.did = false;
   };
   const reveal = s => {
@@ -43,7 +45,7 @@ export default function (ctx) {
   };
   const take = () => {
     if (open < 1 || busy > 0) return; const s = P.shirts[pick];
-    if (pick === RIGHT) { wardrobeDone = true; busy = 1.3; sfx('pick'); speak('Number 5! Mil gayi!'); s.visible = false; mode = 'back'; r.visible = true; r.position.set(3.6, 0, -2.6); face = 0; lalit.wear('kit'); lalit.play('cheer'); lalit.face('happy'); lalit.talk(1.2); puff(3.6, 1.2, -2.6, { c: 0x5b9bea, n: 20, size: .15, speed: 2.4 }); document.getElementById('hint').textContent = 'Move: arrows or click · Search: Space'; pads(); got(3); }
+    if (pick === RIGHT) { wardrobeDone = true; busy = 1.3; sfx('pick'); speak('Number 5! Mil gayi!'); s.visible = false; mode = 'back'; r.visible = true; r.position.set(3.6, 0, -2.6); face = 0; lalit.wear('kit'); lalit.play('cheer'); lalit.face('happy'); lalit.talk(1.2); puff(3.6, 1.2, -2.6, { c: 0x5b9bea, n: 20, size: .15, speed: 2.4 }); setText(document.getElementById('hint'), 'Move: arrows or click · Search: Space'); pads(); got(3); }
     else { s.thrown = .01; busy = .5; sfx('whoosh'); speak('Yeh nahi.'); }
   };
   const flip = d => { let p = pick; do { p += d; } while (P.shirts[p] && P.shirts[p].thrown); if (P.shirts[p]) { pick = p; sfx('hanger'); } };
@@ -87,8 +89,8 @@ export default function (ctx) {
       const e = o, q = v.set(cam[0], tall ? 7.4 : 5.5, cam[1] + (tall ? 7.6 : 7.1)); lookO(q.x, q.y, q.z, cam[0], .75, cam[1] - .5);
       if (e > 0) { const p = camera.position.clone(), dir = new THREE.Vector3(cam[0], .75, cam[1] - .5); p.lerp(new THREE.Vector3(3.6, 2.15, tall ? .6 : -.55), e); dir.lerp(new THREE.Vector3(3.6, 1.95, -4), e); look(p.x, p.y, p.z, dir.x, dir.y, dir.z); }
       camera.updateMatrixWorld(true); const s = mode === 'room' && busy <= 0 ? near() : null; mark.visible = !!goal; if (goal) mark.position.set(goal.x, .04, goal.z);
-      tag.hidden = !s && !(mode === 'closet' && open === 1); if (s) { const p = toScreen(v.set(s.fx, s.y + .55, s.fz)); tag.style.left = p[0] + 'px'; tag.style.top = Math.max(150, p[1]) + 'px'; const h = `<kbd>Space</kbd>${s.closet ? 'Open' : 'Search'}: ${s.n}`; if (tag.dataset.h !== h) tag.innerHTML = tag.dataset.h = h; }
-      else if (!tag.hidden) { tag.style.left = '50%'; tag.style.top = '96px'; const h = 'Find: blue jersey, number 5'; tag.style.top = '165px'; if (tag.dataset.h !== h) tag.innerHTML = tag.dataset.h = h; }
+      tag.hidden = !s && !(mode === 'closet' && open === 1); if (s) { const p = toScreen(v.set(s.fx, s.y + .55, s.fz)); tag.style.left = p[0] + 'px'; tag.style.top = Math.max(150, p[1]) + 'px'; const h = `<kbd>Space</kbd>${tr(s.closet ? 'Open' : 'Search')}: ${tr(s.n)}`; if (tag.dataset.h !== h) tag.innerHTML = tag.dataset.h = h; }
+      else if (!tag.hidden) { tag.style.left = '50%'; tag.style.top = '96px'; const h = tr('Find: blue jersey, number 5'); tag.style.top = '165px'; if (tag.dataset.h !== h) tag.innerHTML = tag.dataset.h = h; }
     },
     destroy() { off(); L.onpointerup = null; shiftable(false); shown?.removeFromParent(); r.visible = true; lalit.wear('kit'); },
   };

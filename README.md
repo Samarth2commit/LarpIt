@@ -45,13 +45,15 @@ On a phone, use the buttons on the screen. Reply to Sam by choosing an answer or
 
 There are four endings.
 
+Choose Hinglish or English on the first screen or in the pause menu. Press P to pause. If time runs out, the mission starts again.
+
 ## How the AI works
 
 Claude Haiku 5.5 plays Sam. It gets your message, what you claimed earlier and what Sam can see, and must answer in a fixed format: believable, risky, caught or honest. The game code, not the AI, decides what that costs you. If the AI is slow or offline, written replies take over.
 
 ## Voices
 
-The spoken lines are Sarvam AI computer voices, already saved in `public/audio/v`, so the game needs no Sarvam key. To add a line, edit `src/lines.js`, put `SARVAM_API_KEY` in `.env`, and run `node --env-file=.env scripts/voices.mjs`.
+The spoken lines are Sarvam AI computer voices, already saved in `public/audio/v`, so the game needs no Sarvam key. To add a line, edit `src/lines.js` and `src/lang.js`, put `SARVAM_API_KEY` in `.env`, and run `node --env-file=.env scripts/voices.mjs`.
 
 ## Files
 

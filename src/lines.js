@@ -52,5 +52,7 @@ export const LINES = {
   // the ground
   'Aa gaya! Respect.': ['sam', 'अरे, आ गया! Respect!'], 'Late, but honest. Batting teri.': ['sam', 'Late, but honest! चल, batting तेरी!'], '"5 MINUTES" aa gaya!': ['sam', 'Five minutes आ गया! Five minutes!'], 'Match started. Paani la, umpire.': ['sam', 'Match शुरू हो गया! पानी ला, umpire!'],
   'Bro, you left your alarm ringing.': ['mate', 'Bro! तेरा alarm अभी तक बज रहा है!'],
+  'Aaj toh chhakka pakka!': ['lalit', 'आज तो छक्का पक्का!'], 'Pehle ball toh dekh, 5 minutes!': ['sam', 'पहले ball तो देख, five minutes!'], 'Shot yaar! Kya maara hai!': ['sam', 'Shot यार! क्या मारा है!'], 'Isi ke liye toh bhaaga tha!': ['lalit', 'इसी के लिए तो भागा था!'],
+  'Pehle… brush.': ['lalit', 'पहले... brush.'],
   'From tomorrow, no more larping.': ['lalit', 'कल से, no more larping!'], 'Tomorrow, 7 AM?': ['sam', 'कल, सुबह सात बजे?'], "I'm already awake.": ['lalit', 'मैं तो already जागा हुआ हूँ!'],
 };

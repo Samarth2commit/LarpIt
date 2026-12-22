@@ -8,6 +8,7 @@ import { axis, onPress, showPad } from '../input.js';
 import { RULES } from '../data.js';
 import { lalit } from '../people.js';
 import { sfx, dur } from '../audio.js';
+import { tr } from '../lang.js';
 // a = direction in degrees, w = width. "good" proves he is near the ground, "bad" gives him away.
 const PLACES = [
   { a: -72, w: 6.4, h: 6.6, t: "BOYS' HOSTEL", c: 0xc9583c, b: '#7d2417', bad: 1 }, { a: -40, w: 5, h: 5, t: 'TEA CORNER', c: 0xe2b36a, b: '#8a5a2b', aw: 0xe5892a }, { a: -10, w: 5.4, h: 6.6, t: 'MOBILE SHOP', c: 0x9cbcd0, b: '#24508a', aw: 0x2463b0 },
@@ -31,7 +32,7 @@ export default function (ctx) {
   const ride = live(group()), a = vehicle('auto', ride); a.g.position.set(0, 0, -8); a.g.rotation.y = Math.PI;
   // edges of our own auto, fixed to the camera
   const cab = live(group(camera)); box(9, .6, .1, 0xf7c81e, 0, 1.38, -2.4, cab); for (let i = 0; i < 30; i++) ball(.05, i % 2 ? 0xd8402f : 0xffffff, -2.9 + i * .2, 1.05, -2.35, cab); bake(cab);
-  const L = ctx.layer; L.innerHTML = '<div class="finder"><i></i><small></small></div><button class="edge l" aria-label="Turn left">‹</button><button class="edge r" aria-label="Turn right">›</button><button id="shutter">📸 Send photo</button>'; const box2 = L.firstChild, btn = L.lastChild, tip = box2.lastChild; let edge = 0;
+  const L = ctx.layer; L.innerHTML = '<div class="finder"><i></i><small></small></div><button class="edge l" aria-label="Turn left">‹</button><button class="edge r" aria-label="Turn right">›</button><button id="shutter"></button>'; L.lastChild.textContent = tr('📸 Send photo'); const box2 = L.firstChild, btn = L.lastChild, tip = box2.lastChild; let edge = 0;
   L.querySelectorAll('.edge').forEach(b => { const d = b.classList.contains('l') ? -1 : 1; b.onpointerdown = e => { e.stopPropagation(); b.setPointerCapture(e.pointerId); edge = d; }; b.onpointerup = b.onpointercancel = b.onlostpointercapture = () => (edge = 0); });
   const W = L.clientWidth, H = L.clientHeight, fw = Math.min(H * .62, W * .82), fh = fw * .64, fx = (W - fw) / 2, fy = H * .47 - fh / 2; Object.assign(box2.style, { left: fx + 'px', top: fy + 'px', width: fw + 'px', height: fh + 'px' });
   const v = new THREE.Vector3();
@@ -42,8 +43,8 @@ export default function (ctx) {
     if (ctx.blocked || sent) return; sent = true; sfx('camera'); box2.classList.remove('flash'); void box2.offsetWidth; box2.classList.add('flash');
     const { bad, good } = check(), src = snap({ x: fx, y: fy, w: fw, h: fh }), kind = G.known ? 'k' : bad ? 'c' : good ? 'p' : 'r';
     // show exactly what is being sent, then Sam's answer to it
-    const card = document.createElement('div'); card.className = 'print'; card.innerHTML = '<figure><img alt="The photo you took"><figcaption>Sending to Sam…</figcaption></figure>'; card.querySelector('img').src = src; L.append(card); const was = G.running; G.running = false; ctx.pause = true;
-    await wait(1100); if (ctx.over) return; card.querySelector('figcaption').textContent = 'Sent ✓✓'; sfx('send'); await wait(450); if (ctx.over) return; card.remove(); sayPhoto(src); openPhone(true); await wait(500);
+    const card = document.createElement('div'); card.className = 'print'; card.innerHTML = '<figure><img alt="The photo you took"><figcaption></figcaption></figure>'; card.querySelector('figcaption').textContent = tr('Sending to Sam…'); card.querySelector('img').src = src; L.append(card); const was = G.running; G.running = false; ctx.pause = true;
+    await wait(1100); if (ctx.over) return; card.querySelector('figcaption').textContent = tr('Sent ✓✓'); sfx('send'); await wait(450); if (ctx.over) return; card.remove(); sayPhoto(src); openPhone(true); await wait(500);
     const line = { k: 'Good. A real one for once.', c: 'Bro. It says HOSTEL in the photo.', p: 'Oh, you really are near. Hurry!', r: 'That could be anywhere…' }[kind]; say(line); await wait(dur(line) * 1000 + 700); if (ctx.over) return; closePhone(); G.running = was; ctx.pause = false;
     if (kind === 'c') { suspect(RULES.critical.sus); G.cut = Math.max(G.cut, RULES.critical.cut); spend(RULES.critical.cost, 'bad photo'); if (G.over) return; if (G.sus < 100) { sent = false; return; } getCaught(); }
     if (kind === 'p') { suspect(RULES.perfect.sus); ctx.float('Perfect photo', 'good'); }
@@ -60,7 +61,7 @@ export default function (ctx) {
       t += dt; sway = Math.sin(t * 1.7) * 1.7; if (!ctx.blocked && !sent) { const [ax] = axis(); if (ax || edge) turn((ax || edge) * 62 * dt); }
       bus += dt * 30; if (bus > 180) bus -= 360; shuttle.rotation.y = -rad(bus); b.roll(dt * 5); ride.rotation.y = rad(t * 38 + 60); a.roll(dt * 5);
       const y = rad(yaw + sway), up = 1.75 + Math.sin(t * 13) * .012; look(0, up, 0, Math.sin(y) * 10, up + .85, -Math.cos(y) * 10); camera.updateMatrixWorld(true);
-      const c = check(), k = c.bad ? 'bad' : c.good ? 'good' : ''; if (box2.dataset.k !== k) { box2.dataset.k = k; box2.classList.toggle('bad', k === 'bad'); box2.classList.toggle('good', k === 'good'); tip.textContent = G.known ? 'Any real photo is fine' : { bad: 'HOSTEL is in the photo!', good: 'Cricket ground. Send it!', '': 'Turn to find the cricket ground' }[k]; }
+      const c = check(), k = c.bad ? 'bad' : c.good ? 'good' : ''; if (box2.dataset.k !== k) { box2.dataset.k = k; box2.classList.toggle('bad', k === 'bad'); box2.classList.toggle('good', k === 'good'); tip.textContent = tr(G.known ? 'Any real photo is fine' : { bad: 'HOSTEL is in the photo!', good: 'Cricket ground. Send it!', '': 'Turn to find the cricket ground' }[k]); }
     }, destroy() { ctx.over = true; off(); closePhone(); L.onpointerdown = L.onpointermove = L.onpointerup = L.onpointercancel = null; },
   };
 }

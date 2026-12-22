@@ -1,5 +1,8 @@
 // Effects are made in code. Speech comes from public/audio/v (Sarvam), music from public/audio/m. A missing file is only silence, never an error.
-import VOICES from './voices.json';
+import HINGLISH from './voices.json';
+import ENGLISH from './voices-en.json';
+import { getLang } from './lang.js';
+const voice = t => (getLang() === 'en' ? ENGLISH : HINGLISH)[t];
 let ac = null, master = null, muted = false, musicBus = null, voiceBus = null, talking = null, song = null, wanted = '', street = 0, nextNoise = 0; const clips = {}, SONGS = { chai: .5, home: .34, road: .42, run: .5 };
 try { muted = localStorage.getItem('larpit-muted') === '1'; } catch { /* storage blocked: start with sound on */ }
 
@@ -11,12 +14,12 @@ export function startAudio() {
 const load = url => (clips[url] ??= fetch(url).then(async r => (r.ok && !r.headers.get('content-type')?.includes('html') ? ac.decodeAudioData(await r.arrayBuffer()) : null)).catch(() => null));
 
 // ---------- speech ----------
-export const dur = text => VOICES[text]?.[1] ?? Math.max(1.3, text.length * .05);          // seconds, also when muted, so scenes keep their timing
-export function preload(texts) { if (ac) texts.forEach(t => VOICES[t] && load(`audio/v/${VOICES[t][0]}.mp3`)); }
+export const dur = text => voice(text)?.[1] ?? Math.max(1.3, text.length * .05);          // seconds, also when muted, so scenes keep their timing
+export function preload(texts) { if (ac) texts.forEach(t => voice(t) && load(`audio/v/${voice(t)[0]}.mp3`)); }
 export function hush() { try { talking?.stop(); } catch { /* already over */ } talking = null; }
 let turn = 0;
 export async function speak(text) {
-  const v = VOICES[text]; if (!ac || !v) return; const mine = ++turn; hush(); const b = await load(`audio/v/${v[0]}.mp3`); if (!b || mine !== turn) return;
+  const v = voice(text); if (!ac || !v) return; const mine = ++turn; hush(); const b = await load(`audio/v/${v[0]}.mp3`); if (!b || mine !== turn) return;
   const s = ac.createBufferSource(); s.buffer = b; s.connect(voiceBus); s.start(); talking = s; const g = musicBus.gain, t = ac.currentTime;
   g.cancelScheduledValues(t); g.setTargetAtTime(.35, t, .08); g.setTargetAtTime(1, t + b.duration, .4);                                       // music steps back while someone talks
 }
@@ -53,7 +56,8 @@ const FX = {
   tick() { tone(1250, 1200, .03, { type: 'square', vol: .1 }); }, bad() { tone(300, 200, .22, { type: 'sawtooth', vol: .13 }); tone(210, 110, .35, { type: 'sawtooth', vol: .13, wait: .2 }); }, good() { [523, 659, 784].forEach((f, i) => tone(f, f, .13, { type: 'triangle', vol: .22, wait: i * .08 })); },
   win() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, f, .2, { type: 'triangle', vol: .26, wait: i * .13 })); }, lose() { [392, 370, 349, 330].forEach((f, i) => tone(f, f * .97, .34, { type: 'sawtooth', vol: .11, wait: i * .32 })); }, engine() { tone(62, 105, 1.3, { type: 'sawtooth', vol: .15 }); }, cheer() { hiss(1.4, 1500, { vol: .35, q: .5 }); },
 };
-export function sfx(name) { if (ac && !muted) FX[name]?.(); }
+export function freeze(on) { if (ac) on ? ac.suspend() : ac.resume(); }                                                                     // pause: every sound stops where it is
+export function sfx(name) { if (ac && !muted && ac.state === 'running') FX[name]?.(); }
 const btn = document.getElementById('mute');
 const draw = () => { btn.textContent = muted ? '🔇' : '🔊'; btn.setAttribute('aria-label', 'Mute sound'); btn.setAttribute('aria-pressed', String(muted)); };
 btn.onclick = e => { e.stopPropagation(); muted = !muted; if (master) master.gain.value = muted ? 0 : .5; try { localStorage.setItem('larpit-muted', muted ? '1' : '0'); } catch { /* fine, just not remembered */ } draw(); btn.blur(); };

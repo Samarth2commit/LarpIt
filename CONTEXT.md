@@ -7,7 +7,7 @@ Larpit is a 6 to 8 minute 3D browser game for the Larpathon hackathon (deadline 
 Working product 40%, AI use 30%, speed and scope 20%, demo clarity 10%.
 
 ## Story order
-Chai club, the evening before > asleep, Sam calls, "on the way", trips off the bed > LARPIT title > bathroom dash > 1 Brush > 2 Room hunt > 3 Shoes > 4 Cross the road > bus leaves, books an auto on his phone, auto ride > 5 Photo proof > traffic fills up > 6 Run > ending at the ground.
+Chai club, the evening before > asleep, Sam calls, "on the way", trips off the bed > LARPIT title > bathroom dash > 1 Brush > 2 Room hunt > 3 Shoes > 4 Cross the road > bus leaves, books an auto on his phone, auto ride > 5 Photo proof > traffic fills up > 6 Run > ending at the ground > one over of cricket (not after the Late ending).
 
 ## Rules (all in RULES in src/data.js)
 - Clock: 360 real seconds = 10:30 to 11:00. One game minute = 12 seconds.
@@ -17,7 +17,9 @@ Chai club, the evening before > asleep, Sam calls, "on the way", trips off the b
 - Critical lie ('c'): suspicion +25, lose 1 game minute, next task 25% shorter, player chooses again.
 - Truth ('t', once): lose 2 game minutes, suspicion 0, no messages for 2 tasks. G.known becomes true.
 - Suspicion 100: caught. Lose 3 game minutes, suspicion 0, G.known and G.caught become true.
-- Task countdown runs out: lose 1 game minute, set G.evidence[taskId], carry on. A failed task never ends the game.
+- Task countdown runs out: the mission restarts, with the clock and suspicion as they were when it began. The player can also choose "Skip it, go anyway": lose 1 game minute, set G.evidence[taskId], carry on.
+- Pause: P, Esc or the button. G.paused stops the clock, films, waits and sound. For a delay in game code use later() from src/state.js, never setTimeout.
+- Language: Hinglish or English. The code uses the first text of a line as its name; tr() in src/lang.js gives what the player reads. Every new line needs an entry in EN or HI.
 - One pop-up message per task (not in Brush), one more at suspicion 40 and one more at 70. The game keeps running. Not answering in 6 seconds costs 5 suspicion.
 - The clock pauses during films and while Sam or Lalit is speaking in the chat.
 - Task timer and clock colours: green = time left, yellow = hurry, red = late (lightFor and setNeed in src/state.js).
@@ -33,13 +35,14 @@ Vite, plain JavaScript modules, three.js 0.188, and @anthropic-ai/sdk on the ser
 - src/phone.js: chat, reply buttons, typed lies, playBeat(beat), roast(ending)
 - src/input.js: keyboard and on-screen buttons
 - src/audio.js: sfx(name), speak(text), music(name), ambience(level), mute button
-- src/lines.js: every spoken line. src/voices.json: made by scripts/voices.mjs, do not edit
+- src/lang.js: all text in both languages. src/controls.js: the picture of the keys for each mission
+- src/lines.js: every spoken line. src/voices.json and src/voices-en.json: made by scripts/voices.mjs, do not edit
 - src/bedroom.js: Lalit's room, its walls and moving parts, and the shirts in the wardrobe
 - src/booking.js: the auto booking app on the phone
 - src/stage.js: renderer, lights, camera, shapes, bake, particles, picking
 - src/people.js: person(), lalit, the crowd, movements (CLIPS), Sam's portraits, optional GLB loader
 - src/props.js: vehicles, street, chai club, bathroom, auto cabin, obstacles, cricket ground
-- src/scenes.js: openClub, chaiNight, wakeUp, logo, toBathroom, busLeaves, autoComes, trafficJam, arrive, and the pictures behind the phone
+- src/scenes.js: openClub, chaiNight, wakeUp, logo, toBathroom, busLeaves, autoComes, trafficJam, arrive, cricket, and the pictures behind the phone
 - src/tasks/*.js: brush, room, shoes, road, photo, run
 - src/main.js: game loop, playTask, order of play
 - api/sam.js, api/roast.js, api/health.js: server functions. lib/claude.js: the AI call and limits

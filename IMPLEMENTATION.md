@@ -14,7 +14,7 @@ The first game plan left 3D out. The team changed that on 22 December 2026. Ever
 | 2 | Go live | Ready, waiting for the team | `api/health.js`, build, `.gitignore`. Needs a GitHub repo and a Vercel account |
 | 3 | AI Sam | Built, not tested with a real key | `api/sam.js`, `api/roast.js`, typed lies, claims memory, written backup |
 | 4 | 3D character and look | Done | Lalit, Sam, team, vehicles, six 3D places, animated scenes |
-| 5 | Sound | Done, nobody has listened yet | Effects made in code, 107 Sarvam voice clips, four music loops, mute button |
+| 5 | Sound | Done, nobody has listened yet | Effects made in code, 112 Sarvam lines in two languages, four music loops, mute button |
 | 6 | Playtest | To do | Four real players, then tune `src/data.js` |
 | 7 | Submit | To do | Video and Devpost |
 

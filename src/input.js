@@ -1,11 +1,13 @@
 // Physical keys (event.code) so it works on every keyboard layout. On-screen buttons feed the same set.
+import { G } from './state.js';
+import { tr } from './lang.js';
 export const held = new Set(); const subs = new Set();
 const NAMES = { ' ': 'Space', Spacebar: 'Space', Left: 'ArrowLeft', Right: 'ArrowRight', Up: 'ArrowUp', Down: 'ArrowDown' };
 const codeOf = e => e.code || NAMES[e.key] || (/^[a-z]$/i.test(e.key) ? 'Key' + e.key.toUpperCase() : e.key);   // some keyboards and remote desktops send no code
-const press = c => { held.add(c); subs.forEach(f => f(c)); };
+const press = c => { if (G.paused) return; held.add(c); subs.forEach(f => f(c)); };
 const typing = e => /INPUT|TEXTAREA/.test(e.target.tagName);
 addEventListener('keydown', e => {
-  if (typing(e)) return;                                                     // typing to Sam must not move Lalit
+  if (typing(e) || G.paused) return;                                                     // typing to Sam must not move Lalit
   const c = codeOf(e); if (/^(Arrow|Space)/.test(c) && e.target.tagName !== 'BUTTON') e.preventDefault();
   held.add(c);                                                               // repeats count too, so a held key survives a scene change
   if (!e.repeat && !(c === 'Space' && e.target.tagName === 'BUTTON')) press(c);
@@ -23,7 +25,7 @@ const pad = document.getElementById('pad');
 export function showPad(buttons) {
   held.clear();
   pad.replaceChildren(...buttons.map(([label, code]) => {
-    const b = document.createElement('button'); b.textContent = label; b.setAttribute('aria-label', code); b.tabIndex = -1;
+    const b = document.createElement('button'); b.textContent = tr(label); b.setAttribute('aria-label', code); b.tabIndex = -1;
     b.onpointerdown = e => { e.preventDefault(); b.setPointerCapture?.(e.pointerId); press(code); };
     b.onpointerup = b.onpointercancel = b.onlostpointercapture = () => held.delete(code); b.oncontextmenu = e => e.preventDefault();
     return b;

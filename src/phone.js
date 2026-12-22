@@ -1,10 +1,11 @@
-import { G, suspect, spend, getCaught, timeText, float } from './state.js';
+import { G, suspect, spend, getCaught, timeText, float, later } from './state.js';
+import { tr, getLang } from './lang.js';
 import { RULES, TRUTH, CAUGHT, BACKUP } from './data.js';
 import { sfx, speak, dur, preload } from './audio.js';
 import { faces, lalit } from './people.js';
 
 const $ = id => document.getElementById(id), chat = $('chat'), replies = $('replies'), phone = $('phone'), status = $('phoneStatus');
-export const wait = ms => new Promise(r => setTimeout(r, ms));
+export const wait = ms => new Promise(r => later(ms, r));
 
 function bubble(who) {
   const d = document.createElement('div'); d.className = 'msg ' + who; chat.append(d);
@@ -15,24 +16,24 @@ function bubble(who) {
 let closing; export function openPhone(buzz) { clearTimeout(closing); phone.inert = false; phone.classList.add('open'); down(); if (buzz) { phone.classList.add('buzz'); setTimeout(() => phone.classList.remove('buzz'), 700); } }
 export function closePhone(ms = 0) { clearTimeout(closing); closing = setTimeout(() => { phone.classList.remove('open', 'buzz'); phone.inert = true; $('call').hidden = $('app').hidden = true; }, ms); }
 const down = () => (chat.scrollTop = chat.scrollHeight);
-export function say(text, who = 'sam') { bubble(who).prepend(text); down(); if (who === 'sam') sfx('msg'); if (who === 'me') { sfx('send'); lalit.talk(dur(text)); } speak(text); }
+export function say(text, who = 'sam') { bubble(who).prepend(tr(text)); down(); if (who === 'sam') sfx('msg'); if (who === 'me') { sfx('send'); lalit.talk(dur(text)); } speak(text); }
 export function sayPhoto(src) { const i = new Image(); i.src = src; i.alt = 'The photo you sent'; bubble('me').prepend(i); i.onload = down; down(); }
 // Both lies side by side, so being caught feels fair.
-function showClash(old, now) { const d = bubble('note clash'); for (const [a, b] of [['You said', old], ['Now you say', now]]) { const p = document.createElement('p'), s = document.createElement('b'); s.textContent = a + ': '; p.append(s, `"${b}"`); d.append(p); } down(); }
+function showClash(old, now) { const d = bubble('note clash'); for (const [a, b] of [['You said', old], ['Now you say', now]]) { const p = document.createElement('p'), s = document.createElement('b'); s.textContent = tr(a) + ': '; p.append(s, `"${tr(b)}"`); d.append(p); } down(); }
 
 // The clock never runs while Sam is typing, so slow replies can't cost the player time.
 async function samTypes(lines) {
-  const was = G.running; G.running = false; status.textContent = 'typing…';
+  const was = G.running; G.running = false; status.textContent = tr('typing…');
   for (const l of [].concat(lines)) { await wait(350); say(l); await wait(dur(l) * 1000); }
   status.textContent = 'online'; await wait(150); if (!G.over) G.running = was;
 }
 function choose(options, typed) {
   return new Promise(res => {
     const pick = o => { replies.replaceChildren(); res(o); };
-    replies.replaceChildren(...options.map(o => { const b = document.createElement('button'); b.textContent = o.t; if (o.k === 't') b.className = 'truth'; b.dataset.k = o.k; b.onclick = () => pick(o); return b; }));
+    replies.replaceChildren(...options.map(o => { const b = document.createElement('button'); b.textContent = tr(o.t); if (o.k === 't') b.className = 'truth'; b.dataset.k = o.k; b.onclick = () => pick(o); return b; }));
     if (typed) {
-      const f = document.createElement('form'), i = document.createElement('input'), b = document.createElement('button'); i.maxLength = 200; i.placeholder = 'Or type your own lie…'; i.setAttribute('aria-label', 'Type your own reply to Sam'); i.autocomplete = 'off'; i.enterKeyHint = 'send';
-      b.textContent = 'Send'; f.append(i, b); f.onsubmit = e => { e.preventDefault(); const t = i.value.trim(); if (t) pick({ typed: true, t }); }; replies.append(f);
+      const f = document.createElement('form'), i = document.createElement('input'), b = document.createElement('button'); i.maxLength = 200; i.placeholder = tr('Or type your own lie…'); i.setAttribute('aria-label', 'Type your own reply to Sam'); i.autocomplete = 'off'; i.enterKeyHint = 'send';
+      b.textContent = tr('Send'); f.append(i, b); f.onsubmit = e => { e.preventDefault(); const t = i.value.trim(); if (t) pick({ typed: true, t }); }; replies.append(f);
     }
     down();
   });
@@ -41,20 +42,20 @@ const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).
 
 // Asks the AI what Sam thinks of a typed reply. Any problem at all: a written backup, never an error.
 async function judge(reply, beat) {
-  const was = G.running; G.running = false; status.textContent = 'typing…'; let out = null;
+  const was = G.running; G.running = false; status.textContent = tr('typing…'); let out = null;
   try {
-    const r = await fetch('/api/sam', { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(3000), body: JSON.stringify({ reply, question: beat.ask.join(' '), claims: G.claims.slice(-12), facts: beat.facts || [], suspicion: G.sus, known: G.known }) });
+    const r = await fetch('/api/sam', { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(3000), body: JSON.stringify({ reply, question: beat.ask.join(' '), claims: G.claims.slice(-12), facts: beat.facts || [], suspicion: G.sus, known: G.known, lang: getLang() }) });
     if (r.ok) { const j = await r.json(); if (['perfect', 'risky', 'critical', 'truth'].includes(j.verdict) && j.sam_reply) out = j; }
   } catch { /* slow, offline or no key: use the backup below */ }
   G.lastJudge = out ? 'ai' : 'backup';
-  if (!out) out = /overslept|woke up|still (in bed|at home|sleeping)|was sleeping|so gaya/i.test(reply) ? { verdict: 'truth' } : { verdict: 'risky', sam_reply: BACKUP[Math.floor(Math.random() * BACKUP.length)], new_claim: reply.slice(0, 80) };
+  if (!out) out = /overslept|woke up|still (in bed|at home|sleeping)|was sleeping|so gaya|so raha tha|abhi utha|neend (aa|mein)|late utha/i.test(reply) ? { verdict: 'truth' } : { verdict: 'risky', sam_reply: BACKUP[Math.floor(Math.random() * BACKUP.length)], new_claim: reply.slice(0, 80) };
   status.textContent = 'online'; if (!G.over) G.running = was; return out;
 }
 
 // The phone rings until the player answers
 function ringing(video) {
   return new Promise(res => {
-    const c = $('call'); c.className = video ? 'video' : ''; c.innerHTML = `<div><h3>Sam</h3><p>${video ? 'Video call' : 'Calling'}…</p></div><img alt=""><button>${video ? '📹' : '📞'} Answer</button>`; c.querySelector('img').src = faces[G.sus >= 40 ? 'angry' : 'cross'] || '';
+    const c = $('call'); c.className = video ? 'video' : ''; c.innerHTML = `<div><h3>Sam</h3><p>${tr(video ? 'Video call' : 'Calling')}…</p></div><img alt=""><button>${video ? '📹' : '📞'} ${tr('Answer')}</button>`; c.querySelector('img').src = faces[G.sus >= 40 ? 'angry' : 'cross'] || '';
     c.hidden = false; sfx('ring'); const again = setInterval(() => sfx('ring'), 1500), stop = () => { clearInterval(again); c.hidden = true; res(); }; c.querySelector('button').onclick = stop; answer = stop;
   });
 }
@@ -94,5 +95,5 @@ export function clearPhone() { answer(); replies.replaceChildren(); closePhone()
 // Two personal lines from Sam for the ending card. Shows nothing if the AI is not available.
 export async function roast(ending) {
   if (!G.claims.length) return [];
-  try { const r = await fetch('/api/roast', { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(5000), body: JSON.stringify({ claims: G.claims.slice(-12), ending }) }); if (!r.ok) return []; const j = await r.json(); return Array.isArray(j.lines) ? j.lines.slice(0, 2) : []; } catch { return []; }
+  try { const r = await fetch('/api/roast', { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(5000), body: JSON.stringify({ claims: G.claims.slice(-12), ending, lang: getLang() }) }); if (!r.ok) return []; const j = await r.json(); return Array.isArray(j.lines) ? j.lines.slice(0, 2) : []; } catch { return []; }
 }

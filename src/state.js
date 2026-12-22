@@ -1,10 +1,15 @@
 import { RULES, TASKS } from './data.js';
 import { faces } from './people.js';
+import { tr } from './lang.js';
 
 export const G = {
   clock: RULES.total, running: false, sus: 0, cut: 0, quiet: 0, task: 0,
-  known: false, honest: false, caught: false, evidence: {}, claims: [], over: false, nextQ: '',
+  known: false, honest: false, caught: false, evidence: {}, claims: [], over: false, nextQ: '', paused: false,
 };
+// Game time: these waits stop while the game is paused. Returns a function that cancels.
+const jobs = new Set();
+export function later(ms, f) { const j = { t: ms / 1000, f }; jobs.add(j); return () => jobs.delete(j); }
+export function runJobs(dt) { for (const j of [...jobs]) if ((j.t -= dt) <= 0 && jobs.delete(j)) j.f(); }
 const el = id => document.getElementById(id);
 let endLate; export const late = new Promise(r => (endLate = r));
 
@@ -16,11 +21,11 @@ function checkLate() { if (G.clock <= 0 && !G.over) { G.over = true; G.running =
 export function tick(dt) { if (G.running) { G.clock -= dt; checkLate(); } }
 
 export function float(text, cls = '') {
-  const d = document.createElement('div'); d.className = 'float ' + cls; d.textContent = text;
+  const d = document.createElement('div'); d.className = 'float ' + cls; d.textContent = tr(text);
   el('floats').replaceChildren(d); setTimeout(() => d.remove(), 1900);          // one at a time keeps the screen calm
 }
 export function spend(sec, why) {
-  G.clock -= sec; float(`−${Math.round(sec / RULES.secPerMin)} min  ${why}`, 'bad'); checkLate();
+  G.clock -= sec; float(`−${Math.round(sec / RULES.secPerMin)} min  ${tr(why)}`, 'bad'); checkLate();
 }
 export function suspect(n) { G.sus = Math.max(0, Math.min(100, G.sus + n)); }
 export function getCaught() {
