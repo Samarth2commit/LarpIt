@@ -2,6 +2,7 @@
 export const held = new Set(); const subs = new Set();
 const press = c => { if (!held.has(c)) { held.add(c); subs.forEach(f => f(c)); } };
 addEventListener('keydown', e => {
+  if (/INPUT|TEXTAREA/.test(e.target.tagName)) return;                       // typing to Sam must not move Lalit
   if (/^(Arrow|Space)/.test(e.code) && !/INPUT|TEXTAREA|BUTTON/.test(e.target.tagName)) e.preventDefault();
   if (!e.repeat) press(e.code);
 });

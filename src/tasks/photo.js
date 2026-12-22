@@ -1,47 +1,65 @@
-import { layerCanvas } from './canvas.js';
+// Task 5. The auto has stopped at a crossing. Turn to aim, keep the hostel out, and the real photo goes to Sam.
+import * as THREE from 'three';
+import { box, cyl, group, live, bake, still, newWorld, look, camera, toScreen, snap, ball, glow, sign } from '../stage.js';
+import { building, tree, clouds, vehicle, lamp } from '../props.js';
 import { G, suspect, spend, getCaught } from '../state.js';
-import { say } from '../phone.js';
+import { say, sayPhoto } from '../phone.js';
+import { held, onPress, showPad } from '../input.js';
 import { RULES } from '../data.js';
-// A long street seen from the auto. Drag to aim. "good" proves he is near the ground, "bad" gives him away.
+import { lalit } from '../people.js';
+import { sfx } from '../audio.js';
+// a = direction in degrees, w = width. "good" proves he is near the ground, "bad" gives him away.
 const PLACES = [
-  { x: 300, w: 300, t: "BOYS' HOSTEL", c: '#a8452f', bad: 1 }, { x: 760, w: 230, t: 'TEA STALL', c: '#8a5a2b' }, { x: 1130, w: 250, t: 'MOBILE SHOP', c: '#3d6f9e' },
-  { x: 1520, w: 230, t: 'SPORTS SHOP', c: '#2c8a55' }, { x: 1940, w: 380, t: 'CRICKET GROUND', c: '#1f6b3f', good: 1 }, { x: 2420, w: 300, t: 'HOSTEL MESS', c: '#a8452f', bad: 1 } ];
+  { a: -72, w: 6.4, h: 6.6, t: "BOYS' HOSTEL", c: 0xc9583c, b: '#7d2417', bad: 1 }, { a: -40, w: 5, h: 5, t: 'TEA CORNER', c: 0xe2b36a, b: '#8a5a2b', aw: 0xe5892a }, { a: -10, w: 5.4, h: 6.6, t: 'MOBILE SHOP', c: 0x9cbcd0, b: '#24508a', aw: 0x2463b0 },
+  { a: 20, w: 5, h: 5.2, t: 'SPORTS SHOP', c: 0x8fb0a8, b: '#1f6b3f', aw: 0x2c8a55 }, { a: 53, w: 8, h: 0, t: 'CRICKET GROUND', b: '#1f6b3f', good: 1 }, { a: 88, w: 6, h: 5.4, t: 'HOSTEL MESS', c: 0xc9583c, b: '#7d2417', bad: 1 } ];
+const R = 17, rad = d => d * Math.PI / 180;
 export default function (ctx) {
-  const { c, g, W, H, pos } = layerCanvas(ctx.layer), k = H / 620, end = 2700;
-  const fw = Math.min(430 * k, W * .8), fh = 270 * k, fx = (W - fw) / 2, fy = H * .5 - fh / 2;
-  let cam = 520, drag = null, t = 0, flash = 0, bus = -1200, sent = false, sway = 0;
-  const seen = o => { const a = W / 2 + (o.x - cam - sway - o.w / 2) * k, b = a + o.w * k; return Math.max(0, Math.min(b, fx + fw) - Math.max(a, fx)) / Math.min(o.w * k, fw); };
-  const btn = document.createElement('button'); btn.textContent = '📸 Send photo'; btn.id = 'shutter';
-  btn.style.cssText = 'position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font-size:21px;font-weight:700;padding:12px 26px;border:0;border-radius:30px;background:#ffd257';
-  ctx.layer.append(btn);
-  btn.onclick = () => {
-    if (ctx.blocked || sent) return; flash = 1; say('📷 Photo', 'me');
+  newWorld(); lalit.root.visible = false; clouds(-70); let yaw = -28, drag = null, t = 0, sent = false, bus = -130, sway = 0;
+  still(() => {
+    cyl(60, 60, .1, 0xa9c77a, 0, -.12, 0, undefined, 48); cyl(13, 13, .1, 0x59646f, 0, -.05, 0, undefined, 48); cyl(15.4, 15.4, .1, 0xd9c9a3, 0, -.09, 0, undefined, 48);
+    for (let i = 0; i < 36; i++) { const a = rad(i * 10); box(.14, .02, 1.1, 0xffffff, Math.sin(a) * 9.4, .01, -Math.cos(a) * 9.4).rotation.y = -a + Math.PI / 2; }
+  });
+  still(g => PLACES.forEach(p => {
+    const a = rad(p.a), h = group(g); h.position.set(Math.sin(a) * R, 0, -Math.cos(a) * R); h.rotation.y = -a;
+    if (p.good) {
+      box(8, 2.4, .3, 0xf2efe6, 0, 1.2, 0, h); box(8.2, .3, .4, 0x1f6b3f, 0, 2.5, 0, h); box(2.4, 2.5, .34, 0x74b552, 0, 1.2, .03, h); for (const x of [-1.4, 1.4]) box(.5, 4.2, .6, 0xe5a52a, x, 2.1, .1, h); box(8, 1.3, .3, 0x1f6b3f, 0, 4.2, .1, h); sign(p.t, 7.8, 1.15, p.b, 0, 4.2, .27, h);
+      for (const x of [-5, 5]) { cyl(.13, .2, 9, 0x8d979e, x, 4.5, -2, h, 8); box(2, 1.3, .25, 0x4a5764, x, 9.2, -2, h); for (let i = 0; i < 6; i++) ball(.22, glow(0xfffbe0), x - .6 + (i % 3) * .6, 8.95 + Math.floor(i / 3) * .55, -1.8, h, 1, 1, .4); } for (const x of [-.16, 0, .16]) cyl(.04, .04, 1, 0xf8e8bb, x, .5, .5, h, 8);
+    } else h.add(building(0, 0, p.w, p.h, 4, p.c, { name: p.t, board: p.b, awning: p.aw }));
+  }));
+  still(() => { for (const a of [-57, -25, 5, 36, 71, 104, -88]) tree(Math.sin(rad(a)) * 16.4, -Math.cos(rad(a)) * 16.4, .95); for (const a of [-50, 12, 66]) lamp(Math.sin(rad(a)) * 14, -Math.cos(rad(a)) * 14); });
+  const shuttle = live(group()), b = vehicle('bus', shuttle); b.g.position.set(0, 0, -10.6); sign("BOYS' HOSTEL SHUTTLE", 4.4, .62, '#7d2417', -.3, 1.25, -9.86, shuttle);
+  const ride = live(group()), a = vehicle('auto', ride); a.g.position.set(0, 0, -8); a.g.rotation.y = Math.PI;
+  // edges of our own auto, fixed to the camera
+  const cab = live(group(camera)); box(9, .6, .1, 0xf7c81e, 0, 1.38, -2.4, cab); for (let i = 0; i < 30; i++) ball(.05, i % 2 ? 0xd8402f : 0xffffff, -2.9 + i * .2, 1.05, -2.35, cab); bake(cab);
+  const L = ctx.layer; L.innerHTML = '<div class="finder"><i></i><small>●  LIVE</small></div><button id="shutter">📸 Send photo</button>'; const box2 = L.firstChild, btn = L.lastChild;
+  const W = L.clientWidth, H = L.clientHeight, fw = Math.min(H * .62, W * .82), fh = fw * .64, fx = (W - fw) / 2, fy = H * .47 - fh / 2; Object.assign(box2.style, { left: fx + 'px', top: fy + 'px', width: fw + 'px', height: fh + 'px' });
+  const v = new THREE.Vector3();
+  // How much of the frame, or of the object, is filled by something w wide at direction a
+  const seen = (deg, w, r) => { const q = rad(deg), near = Math.abs(((deg - yaw + 540) % 360) - 180) > 75; if (near) return 0; const e = [-1, 1].map(s => toScreen(v.set(Math.sin(q) * r + Math.cos(q) * s * w / 2, 2.4, -Math.cos(q) * r + Math.sin(q) * s * w / 2))[0]); return Math.max(0, Math.min(e[1], fx + fw) - Math.max(e[0], fx)) / Math.min(e[1] - e[0], fw); };
+  const shoot = () => {
+    if (ctx.blocked || sent) return; sfx('camera'); box2.classList.remove('flash'); void box2.offsetWidth; box2.classList.add('flash');
+    const bad = PLACES.some(p => p.bad && seen(p.a, p.w, R - 2) > .12) || seen(bus, 5, 10) > .12, good = PLACES.some(p => p.good && seen(p.a, p.w, R) > .7);
+    sayPhoto(snap({ x: fx, y: fy, w: fw, h: fh }));
     if (G.known) { sent = true; say('Good. A real one for once.'); return ctx.done(); }
-    const bad = PLACES.some(p => p.bad && seen(p) > .12) || seen({ x: bus, w: 420 }) > .12, good = PLACES.some(p => p.good && seen(p) > .7);
     if (bad) {
-      say('Bro. It says HOSTEL in the photo.'); suspect(RULES.critical.sus); G.cut = RULES.critical.cut; spend(RULES.critical.cost, 'bad photo');
+      say('Bro. It says HOSTEL in the photo.'); suspect(RULES.critical.sus); G.cut = Math.max(G.cut, RULES.critical.cut); spend(RULES.critical.cost, 'bad photo');
       if (G.sus >= 100) { sent = true; say('You just woke up, didn\'t you?'); getCaught(); ctx.done(); } return;
     }
     sent = true;
     if (good) { say('Oh, you really are near. Hurry!'); suspect(RULES.perfect.sus); ctx.float('Perfect photo', 'good'); }
-    else { say('That could be anywhere…'); suspect(RULES.risky.sus); G.cut = RULES.risky.cut; ctx.float('Risky: next task is 15% shorter', 'warn'); if (G.sus >= 100) getCaught(); }
+    else { say('That could be anywhere…'); suspect(RULES.risky.sus); G.cut = Math.max(G.cut, RULES.risky.cut); ctx.float('Risky: next task is 15% shorter', 'warn'); if (G.sus >= 100) getCaught(); }
     ctx.done();
   };
-  c.onpointerdown = e => { drag = [pos(e)[0], cam]; c.setPointerCapture(e.pointerId); };
-  c.onpointermove = e => { if (drag && !ctx.blocked) cam = Math.max(200, Math.min(end - 200, drag[1] - (pos(e)[0] - drag[0]) / k * 1.3)); };
-  c.onpointerup = c.onpointercancel = () => (drag = null);
-  const view = () => {
-    g.fillStyle = '#bfe3ee'; g.fillRect(0, 0, W, H); g.save(); g.translate(W / 2, 0); g.scale(k, k); g.translate(-cam - sway, 0);
-    g.fillStyle = '#cdbb94'; g.fillRect(-800, 420, 4600, 60); g.fillStyle = '#55606b'; g.fillRect(-800, 470, 4600, 200); g.textAlign = 'center'; g.textBaseline = 'middle';
-    PLACES.forEach(p => { const h = p.good ? 230 : 190; g.fillStyle = p.c; g.fillRect(p.x - p.w / 2, 425 - h, p.w, h); g.fillStyle = '#fff8ea'; g.fillRect(p.x - p.w / 2 + 12, 437 - h, p.w - 24, 52); g.fillStyle = '#1d2733'; g.font = 'bold 27px sans-serif'; g.fillText(p.t, p.x, 464 - h, p.w - 36); g.fillStyle = '#0003'; g.fillRect(p.x - 30, 355, 60, 70);
-      if (p.good) { g.fillStyle = '#e8eef0'; for (const d of [-215, 215]) { g.fillRect(p.x + d - 5, 110, 10, 315); g.fillRect(p.x + d - 34, 90, 68, 42); } } });
-    g.fillStyle = '#c9382b'; g.fillRect(bus - 210, 330, 420, 160); g.fillStyle = '#cfe8f0'; g.fillRect(bus - 190, 345, 380, 48); g.fillStyle = '#fff'; g.font = 'bold 30px sans-serif'; g.fillText("BOYS' HOSTEL SHUTTLE", bus, 432, 390); g.fillStyle = '#111'; for (const d of [-130, 130]) { g.beginPath(); g.arc(bus + d, 492, 25, 0, 7); g.fill(); } g.restore();
-  };
+  btn.onclick = shoot; const off = onPress(c => c === 'Space' && document.activeElement !== btn && shoot());
+  const turn = d => (yaw = Math.max(-95, Math.min(108, yaw + d)));
+  L.onpointerdown = e => { if (e.target === btn) return; drag = e.clientX; L.setPointerCapture(e.pointerId); };
+  L.onpointermove = e => { if (drag === null || ctx.blocked) return; turn((drag - e.clientX) * .13 * Math.max(1, 700 / W)); drag = e.clientX; };
+  L.onpointerup = L.onpointercancel = () => (drag = null); showPad([]);
   return {
     update(dt) {
-      t += dt; sway = Math.sin(t * 1.7) * 26; bus += dt * 430; if (bus > end + 900) bus = -900; view();
-      g.fillStyle = '#0009'; g.beginPath(); g.rect(0, 0, W, H); g.rect(fx, fy, fw, fh); g.fill('evenodd'); g.strokeStyle = '#fff'; g.lineWidth = 4; g.strokeRect(fx, fy, fw, fh);
-      if (flash > 0) { g.fillStyle = `rgba(255,255,255,${flash})`; g.fillRect(0, 0, W, H); flash -= dt * 3; }
-    }, destroy() {},
+      t += dt; sway = Math.sin(t * 1.7) * 1.7; if (!ctx.blocked) { if (held.has('ArrowLeft') || held.has('KeyA')) turn(-55 * dt); if (held.has('ArrowRight') || held.has('KeyD')) turn(55 * dt); }
+      bus += dt * 30; if (bus > 180) bus -= 360; shuttle.rotation.y = -rad(bus); b.roll(dt * 5); ride.rotation.y = rad(t * 38 + 60); a.roll(dt * 5);
+      const y = rad(yaw + sway), up = 1.75 + Math.sin(t * 13) * .012; look(0, up, 0, Math.sin(y) * 10, up + .85, -Math.cos(y) * 10); camera.updateMatrixWorld(true);
+    }, destroy() { off(); L.onpointerdown = L.onpointermove = L.onpointerup = L.onpointercancel = null; },
   };
 }

@@ -1,8 +1,9 @@
 import { RULES } from './data.js';
+import { faces } from './people.js';
 
 export const G = {
   clock: RULES.total, running: false, sus: 0, cut: 0, quiet: 0,
-  known: false, honest: false, caught: false, evidence: {}, claims: [], over: false,
+  known: false, honest: false, caught: false, evidence: {}, claims: [], over: false, nextQ: '',
 };
 const el = id => document.getElementById(id);
 let endLate; export const late = new Promise(r => (endLate = r));
@@ -30,5 +31,7 @@ export function drawHud() {
   el('clock').textContent = timeText();
   el('clock').classList.toggle('low', G.clock < 40);
   el('susBar').style.width = G.sus + '%';
-  el('face').textContent = G.sus >= 70 ? '🤬' : G.sus >= 40 ? '😠' : G.sus >= 20 ? '🤨' : '😀';
+  const f = faces[G.sus >= 70 ? 'angry' : G.sus >= 40 ? 'cross' : G.sus >= 20 ? 'doubt' : 'happy'];
+  if (f && f !== shown) { shown = f; el('face').src = el('phoneFace').src = f; }
 }
+let shown = '';

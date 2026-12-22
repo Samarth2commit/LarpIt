@@ -1,110 +1,149 @@
+// The 3D stage: renderer, lights, camera, simple shapes, and "bake", which merges still shapes into one fast mesh.
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const canvas = document.getElementById('gl'), host = document.getElementById('stage');
+export const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
 renderer.shadowMap.enabled = true;
 export const scene = new THREE.Scene();
-export const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
-scene.add(new THREE.HemisphereLight(0xffffff, 0xb79a72, 2.1));
-const sun = new THREE.DirectionalLight(0xfff0d0, 2.2); sun.position.set(6, 12, 8); sun.castShadow = true;
-Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16 }); sun.shadow.mapSize.set(1024, 1024);
+export const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 260);
+scene.add(camera);
+const hemi = new THREE.HemisphereLight(0xeaf6ff, 0xc99f6b, 1.7); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffeccb, 2.5); sun.castShadow = true;
+Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, far: 60 });
+sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = 0.03; sun.shadow.radius = 3;
 scene.add(sun, sun.target);
 new ResizeObserver(() => {
   const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
   renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w / h < 1 ? 62 : 45; camera.updateProjectionMatrix();
 }).observe(host);
 
-let world = new THREE.Group(); scene.add(world);
+// ---------- materials ----------
+const ramp = new THREE.DataTexture(new Uint8Array([120, 190, 235, 255]), 4, 1, THREE.RedFormat);
+ramp.minFilter = ramp.magFilter = THREE.NearestFilter; ramp.needsUpdate = true;
 const mats = new Map();
-const mat = c => { if (!mats.has(c)) mats.set(c, new THREE.MeshLambertMaterial({ color: c })); return mats.get(c); };
-export function box(w, h, d, c, x = 0, y = 0, z = 0, parent = world) {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c));
-  m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m;
-}
-export function group(parent = world) { const g = new THREE.Group(); parent.add(g); return g; }
-export function sign(text, w, h, bg, x, y, z, parent = world) {
-  const c = document.createElement('canvas'); c.width = 512; c.height = 512 * h / w; const g = c.getContext('2d');
-  g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  let s = c.height * .6; do { g.font = `bold ${s}px sans-serif`; s -= 4; } while (g.measureText(text).width > 470);
-  g.fillText(text, 256, c.height / 2);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t })); m.position.set(x, y, z); parent.add(m); return m;
-}
-export function newWorld(sky = 0xbfe3ee) {
-  scene.remove(world); world.traverse(o => { o.geometry?.dispose(); o.material?.map?.dispose(); });
-  world = new THREE.Group(); scene.add(world); scene.background = new THREE.Color(sky);
-  lalit.root.position.set(0, 0, 0); lalit.root.rotation.set(0, 0, 0); lalit.root.visible = true; lalit.play('idle');
-  sun.position.set(6, 12, 8); sun.target.position.set(0, 0, 0);
-  return world;
-}
-export function look(px, py, pz, tx, ty, tz) { camera.position.set(px, py, pz); camera.lookAt(tx, ty, tz); }
-export function followSun(x) { sun.position.x = x + 6; sun.target.position.x = x; }
-
-// Lalit. A box stand-in until public/models/lalit.glb exists. Every scene uses play(name), so swapping needs no other change.
-function standIn() {
-  const root = new THREE.Group(), body = group(root), L = {};
-  const limb = (w, h, d, c, x, y, foot) => { const p = group(body); p.position.set(x, y, 0); box(w, h, d, c, 0, -h / 2, 0, p); if (foot) box(w * 1.1, .1, d * 1.7, foot, 0, -h, .06, p); return p; };
-  box(.46, .56, .27, 0x2463b0, 0, 1.06, 0, body); sign('5', .22, .26, '#2463b0', 0, 1.08, .137, body);
-  const head = group(body); head.position.set(0, 1.36, 0); box(.32, .33, .3, 0xb97a50, 0, .19, 0, head); box(.36, .13, .34, 0x1c1512, 0, .39, -.01, head);
-  box(.04, .05, .01, 0x111111, -.07, .2, .152, head); box(.04, .05, .01, 0x111111, .07, .2, .152, head);
-  L.al = limb(.13, .55, .14, 0xb97a50, -.31, 1.32); L.ar = limb(.13, .55, .14, 0xb97a50, .31, 1.32);
-  L.ll = limb(.18, .74, .2, 0x34414f, -.12, .79, 0xf2f2f2); L.lr = limb(.18, .74, .2, 0x34414f, .12, .79, 0xf2f2f2);
-  return { root, body, head, ...L };
-}
-const rig = standIn();
-export const lalit = {
-  root: new THREE.Group(), clip: 'idle', speed: 1, t: 0, mixer: null, actions: {}, current: null,
-  play(name, speed = 1) {
-    this.speed = speed; if (this.clip === name && this.t) { if (this.current) this.current.timeScale = speed; return; }
-    this.clip = name; this.t = 0.0001;
-    if (this.mixer) {
-      const want = { idle: ['idle'], walk: ['walk', 'run'], run: ['run', 'walk'], jump: ['jump', 'run'], fall: ['fall', 'idle'], brush: ['brush', 'idle'], cheer: ['cheer', 'celebrat', 'victory', 'jump', 'idle'] }[name] || [name];
-      const key = want.map(w => Object.keys(this.actions).find(k => k.includes(w))).find(Boolean) || Object.keys(this.actions)[0];
-      const next = this.actions[key]; if (!next) return;
-      if (next !== this.current) { next.reset().fadeIn(.15).play(); this.current?.fadeOut(.15); this.current = next; }
-      next.timeScale = speed;
-    }
-  },
-  update(dt) {
-    this.t += dt * this.speed; this.mixer?.update(dt); if (this.mixer) return;
-    const { body, head, al, ar, ll, lr } = rig, t = this.t, s = Math.sin;
-    [head, al, ar, ll, lr].forEach(p => p.rotation.set(0, 0, 0)); body.position.y = 0; body.rotation.set(0, 0, 0);
-    if (this.clip === 'idle') { body.position.y = s(t * 2.4) * .012; al.rotation.z = -.08; ar.rotation.z = .08; }
-    if (this.clip === 'walk' || this.clip === 'run') {
-      const f = this.clip === 'run' ? 12 : 7, a = this.clip === 'run' ? 1 : .55, k = s(t * f) * a;
-      ll.rotation.x = k; lr.rotation.x = -k; al.rotation.x = -k; ar.rotation.x = k; body.position.y = Math.abs(s(t * f)) * .06; body.rotation.x = a * .13;
-    }
-    if (this.clip === 'jump') { ll.rotation.x = -.9; lr.rotation.x = .5; al.rotation.x = ar.rotation.x = -2.5; }
-    if (this.clip === 'fall') { al.rotation.z = -1.6 - s(t * 14) * .5; ar.rotation.z = 1.6 + s(t * 14) * .5; ll.rotation.x = s(t * 14) * .7; lr.rotation.x = -ll.rotation.x; }
-    if (this.clip === 'brush') { ar.rotation.set(-1.75, 0, -.62 + s(t * 16) * .16); head.rotation.z = s(t * 8) * .06; }
-    if (this.clip === 'cheer') { al.rotation.z = -2.7 + s(t * 10) * .25; ar.rotation.z = 2.7 - s(t * 10) * .25; body.position.y = Math.abs(s(t * 6)) * .22; }
-  },
+export const mat = c => {
+  if (!mats.has(c)) { const m = new THREE.MeshToonMaterial({ color: c, gradientMap: ramp }); m.userData.flat = true; mats.set(c, m); }
+  return mats.get(c);
 };
-lalit.root.add(rig.root); scene.add(lalit.root);
+const bakedMat = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: ramp });
+const glows = new Map();
+export const glow = c => { if (!glows.has(c)) glows.set(c, new THREE.MeshBasicMaterial({ color: c })); return glows.get(c); };
 
-(async () => {
-  const url = 'models/lalit.glb', r = await fetch(url, { method: 'HEAD' }).catch(() => null);
-  if (!r?.ok || r.headers.get('content-type')?.includes('html')) return;   // no model yet: keep the stand-in
-  try {
-    const { scene: m, animations } = await new GLTFLoader().loadAsync(url);
-    m.updateMatrixWorld(true);
-    const b = new THREE.Box3().setFromObject(m), k = 1.75 / (b.max.y - b.min.y); m.scale.multiplyScalar(k); m.position.y -= b.min.y * k;
-    m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
-    lalit.root.remove(rig.root); lalit.root.add(m);
-    if (animations.length) { lalit.mixer = new THREE.AnimationMixer(m); animations.forEach(a => (lalit.actions[a.name.toLowerCase()] = lalit.mixer.clipAction(a))); }
-    const c = lalit.clip; lalit.clip = ''; lalit.play(c, lalit.speed);
-  } catch (e) { console.warn('Could not load lalit.glb, keeping the stand-in', e); }
-})();
-
-export function vehicle(kind, parent) {
-  const g = group(parent);
-  if (kind === 'auto') { box(1.7, .55, 1.1, 0x23834a, 0, .55, 0, g); box(1.25, .75, 1.05, 0xf2c230, -.12, 1.15, 0, g); box(.05, .45, .8, 0x253341, .53, 1.2, 0, g); }
-  if (kind === 'car') { box(2.4, .6, 1.2, 0xd8402f, 0, .55, 0, g); box(1.3, .5, 1.1, 0x34495c, -.1, 1.05, 0, g); }
-  if (kind === 'bus') { box(5.2, 1.9, 1.35, 0xc9382b, 0, 1.3, 0, g); box(4.6, .6, 1.39, 0xcfe8f0, 0, 1.65, 0, g); }
-  const len = { auto: 1.7, car: 2.4, bus: 5.2 }[kind];
-  for (const x of [-len * .32, len * .32]) box(.42, .42, 1.3, 0x1b1b1b, x, .25, 0, g);
-  return { g, len };
+// ---------- shapes ----------
+let world = new THREE.Group(), cur = world; scene.add(world);
+const geos = new Map();
+const geo = (key, make) => { if (!geos.has(key)) geos.set(key, make()); return geos.get(key); };
+function put(g, c, x, y, z, parent) {
+  const m = new THREE.Mesh(g, typeof c === 'number' ? mat(c) : c);
+  m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; (parent || cur).add(m); return m;
 }
-export const render = () => renderer.render(scene, camera);
+export function box(w, h, d, c, x = 0, y = 0, z = 0, parent) {
+  const min = Math.min(w, h, d), plain = min < .05 || Math.max(w, h, d) > 9;
+  return put(geo(`b${w},${h},${d}`, () => plain ? new THREE.BoxGeometry(w, h, d) : new RoundedBoxGeometry(w, h, d, 2, Math.min(.07, min * .28))), c, x, y, z, parent);
+}
+export const cyl = (r1, r2, h, c, x = 0, y = 0, z = 0, parent, seg = 16) => put(geo(`c${r1},${r2},${h},${seg}`, () => new THREE.CylinderGeometry(r1, r2, h, seg)), c, x, y, z, parent);
+export const ball = (r, c, x = 0, y = 0, z = 0, parent, sx = 1, sy = 1, sz = 1) => { const m = put(geo('s' + r, () => new THREE.SphereGeometry(r, 18, 14)), c, x, y, z, parent); m.scale.set(sx, sy, sz); return m; };
+export const pill = (r, len, c, x = 0, y = 0, z = 0, parent) => put(geo(`p${r},${len}`, () => new THREE.CapsuleGeometry(r, len, 5, 14)), c, x, y, z, parent);
+export const ring = (r, tube, c, x = 0, y = 0, z = 0, parent, arc = Math.PI * 2) => put(geo(`t${r},${tube},${arc}`, () => new THREE.TorusGeometry(r, tube, 8, 24, arc)), c, x, y, z, parent);
+export const dome = (r, c, x = 0, y = 0, z = 0, parent, part = .5) => put(geo(`d${r},${part}`, () => new THREE.SphereGeometry(r, 20, 12, 0, Math.PI * 2, 0, Math.PI * part)), c, x, y, z, parent);
+// A side outline (x, y points) pushed out along z. Used for cars, shoes and roofs.
+export function ext(points, w, c, x = 0, y = 0, z = 0, parent, bevel = .06, taper = null) {
+  const g = geo(`e${points},${w},${bevel}`, () => {
+    const s = new THREE.Shape(points.map(p => new THREE.Vector2(p[0], p[1]))), d = w - bevel * 2;
+    const e = new THREE.ExtrudeGeometry(s, { depth: d, steps: taper ? 4 : 1, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelSegments: taper ? 6 : 3, curveSegments: 10 }).translate(0, 0, -d / 2);
+    if (taper) { const p = e.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) * taper(p.getX(i))); e.computeVertexNormals(); }
+    return e;
+  });
+  return put(g, c, x, y, z, parent);
+}
+// parent: undefined = current world, null = not attached to anything yet
+export function group(parent) { const g = new THREE.Group(); if (parent !== null) (parent || cur).add(g); return g; }
+export function live(g) { g.userData.live = true; return g; }            // bake() leaves live groups alone, so they can move
+
+export function sign(text, w, h, bg, x, y, z, parent, ink = '#fff') {
+  const c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 * h / w); const g = c.getContext('2d');
+  g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height); g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'middle';
+  let s = c.height * .66; do { g.font = `900 ${s}px "Trebuchet MS",sans-serif`; s -= 4; } while (g.measureText(text).width > 470);
+  g.fillText(text, 256, c.height / 2 + s * .04);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t })); m.position.set(x, y, z); (parent || cur).add(m); return m;
+}
+// Merges every plain-colour shape inside g into one mesh. Far fewer draw calls, so phones cope.
+export function bake(g) {
+  g.updateMatrixWorld(true); const inv = g.matrixWorld.clone().invert(), parts = [], gone = [];
+  (function walk(o) {
+    for (const m of o.children) {
+      if (m.userData.live) continue;
+      if (m.isMesh && m.material.userData.flat) {
+        const q = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone(); q.deleteAttribute('uv');
+        q.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld));
+        const { r, g: gg, b } = m.material.color, n = q.attributes.position.count, a = new Float32Array(n * 3);
+        for (let i = 0; i < n; i++) { a[i * 3] = r; a[i * 3 + 1] = gg; a[i * 3 + 2] = b; }
+        q.setAttribute('color', new THREE.BufferAttribute(a, 3)); q.clearGroups(); parts.push(q); gone.push(m);
+      }
+      walk(m);
+    }
+  })(g);
+  if (!parts.length) return g;
+  gone.forEach(m => m.removeFromParent());
+  const m = new THREE.Mesh(mergeGeometries(parts), bakedMat); m.castShadow = m.receiveShadow = true; g.add(m); return g;
+}
+// Builds still scenery with fn, then merges it.
+export function still(fn) { const g = group(), was = cur; cur = g; fn(g); cur = was; return bake(g); }
+
+// ---------- world, sky, camera ----------
+const resets = []; export const onNewWorld = f => resets.push(f);
+const skies = new Map(), bits = [];
+function skyTexture(top, low) {
+  const k = top + low; if (skies.has(k)) return skies.get(k);
+  const c = document.createElement('canvas'); c.width = 4; c.height = 256; const g = c.getContext('2d'), l = g.createLinearGradient(0, 0, 0, 256);
+  l.addColorStop(0, top); l.addColorStop(.62, low); l.addColorStop(1, low); g.fillStyle = l; g.fillRect(0, 0, 4, 256);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; skies.set(k, t); return t;
+}
+export function newWorld({ top = '#5bb8ea', low = '#fdeccb', fog = true, night = false } = {}) {
+  scene.remove(world); world.traverse(o => { o.geometry?.dispose(); o.material?.map?.dispose(); });
+  bits.length = 0; [...camera.children].forEach(c => c.removeFromParent());
+  world = cur = new THREE.Group(); scene.add(world);
+  scene.background = skyTexture(top, low); scene.fog = fog ? new THREE.Fog(low, 38, 120) : null;
+  hemi.intensity = night ? 1.5 : 1.7; hemi.color.set(night ? 0xa9b8ff : 0xeaf6ff); sun.intensity = night ? 1.3 : 2.5; sun.color.set(night ? 0x9fb8ff : 0xffeccb);
+  followSun(0); resets.forEach(f => f()); return world;
+}
+export function followSun(x, z = 0) { sun.position.set(x + 7, 15, z + 10); sun.target.position.set(x, 0, z); }
+export function look(px, py, pz, tx, ty, tz) { camera.position.set(px, py, pz); camera.lookAt(tx, ty, tz); }
+let quake = 0; export const shake = n => { if (!calm) quake = Math.max(quake, n); };
+
+// ---------- particles ----------
+export function puff(x, y, z, { c = 0xe9d9b8, n = 8, size = .12, speed = 1.6, up = 1, life = .7, gravity = 0, parent } = {}) {
+  for (let i = 0; i < n; i++) {
+    const m = ball(size, c, x, y, z, parent), a = Math.random() * 7; m.castShadow = false;
+    bits.push({ m, v: [Math.cos(a) * speed * Math.random(), up * (.4 + Math.random()), Math.sin(a) * speed * Math.random()], life, t: 0, gravity, s: .6 + Math.random() * .8 });
+  }
+}
+export function stageUpdate(dt) {
+  for (let i = bits.length; i--;) {
+    const b = bits[i]; b.t += dt; b.v[1] -= b.gravity * dt;
+    b.m.position.x += b.v[0] * dt; b.m.position.y += b.v[1] * dt; b.m.position.z += b.v[2] * dt;
+    b.m.scale.setScalar(Math.max(.001, b.s * (1 - b.t / b.life))); if (b.t >= b.life) { b.m.removeFromParent(); bits.splice(i, 1); }
+  }
+  quake = Math.max(0, quake - dt * 1.2);
+}
+export function render() {
+  const p = camera.position, x = p.x, y = p.y;
+  if (quake) { p.x += (Math.random() - .5) * quake; p.y += (Math.random() - .5) * quake; }
+  renderer.render(scene, camera); p.x = x; p.y = y;
+}
+
+// ---------- pointer and photos ----------
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+export const pointer = e => { const b = canvas.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+export function aim(e) { const [x, y] = pointer(e); ndc.set(x / host.clientWidth * 2 - 1, 1 - y / host.clientHeight * 2); ray.setFromCamera(ndc, camera); return ray; }
+export function toScreen(v) { const p = v.clone().project(camera); return [(p.x + 1) / 2 * host.clientWidth, (1 - p.y) / 2 * host.clientHeight, p.z < 1]; }
+export function snap({ x, y, w, h }) {
+  render(); const k = canvas.width / host.clientWidth, c = document.createElement('canvas'); c.width = 320; c.height = Math.round(320 * h / w);
+  c.getContext('2d').drawImage(canvas, x * k, y * k, w * k, h * k, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .8);
+}
+export const stats = () => renderer.info.render;

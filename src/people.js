@@ -1,0 +1,135 @@
+// Everyone in the game is one jointed low-poly person with different colours. Movement is written in code.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { scene, box, ball, pill, ring, dome, cyl, sign, group, live, bake, glow, onNewWorld } from './stage.js';
+
+const S = Math.sin, C = Math.cos, pos = n => Math.max(0, n);
+const JOINTS = ['hips', 'chest', 'head', 'al', 'ar', 'el', 'er', 'll', 'lr', 'kl', 'kr'];
+const css = c => '#' + c.toString(16).padStart(6, '0');
+
+// l = his left (+x), r = his right (-x). He faces +z, feet at y = 0, 1.75 tall.
+export function person({ skin = 0xb97a50, shirt = 0x2463b0, trim = 0xffd257, pants = 0x2b3644, hair = 0x1b1412, shoe = 0xf5f5f2, num = '', style = 'messy', cap = 0 } = {}, parent) {
+  const root = group(parent), J = {};
+  const j = (name, p, x, y, z = 0) => { const g = live(group(p)); g.position.set(x, y, z); return (J[name] = g); };
+  const hips = j('hips', root, 0, .64), chest = j('chest', hips, 0, .04), head = j('head', chest, 0, .5);
+  box(.42, .2, .29, pants, 0, .01, 0, hips);
+  box(.47, .5, .32, shirt, 0, .24, 0, chest); box(.475, .05, .325, trim, 0, .06, 0, chest); cyl(.1, .12, .1, skin, 0, .5, 0, chest);
+  if (num) { sign(num, .2, .24, css(shirt), 0, .27, .163, chest); sign(num, .28, .32, css(shirt), 0, .27, -.163, chest).rotation.y = Math.PI; }
+  // head
+  ball(.26, skin, 0, .25, 0, head, 1, 1.02, .95); ball(.055, skin, -.255, .23, 0, head); ball(.055, skin, .255, .23, 0, head); ball(.032, skin, 0, .2, .25, head);
+  dome(.283, hair, 0, .25, -.012, head, .53).rotation.x = -.42;
+  if (cap) { dome(.295, cap, 0, .28, 0, head, .45); const b = cyl(.17, .17, .025, cap, 0, .34, .24, head); b.scale.z = 1.15; b.rotation.x = .12; }
+  else if (style === 'messy') [[0, .52, .1, .5], [-.12, .5, .09, .9], [.13, .5, .06, -.5], [-.07, .53, -.05, .3], [.08, .53, -.08, -.6], [0, .49, -.17, .2], [-.18, .45, -.05, 1.2], [.19, .44, -.03, -1.1]].forEach(([x, y, z, r]) => cyl(.004, .075, .17, hair, x, y, z, head, 7).rotation.set(z > 0 ? .7 : -.4, 0, r));
+  else if (style === 'bun') ball(.13, hair, 0, .5, -.16, head);
+  else dome(.29, hair, 0, .29, .02, head, .4).rotation.x = -.1;
+  const eyes = [-.095, .095].map(x => { const e = live(group(head)); e.position.set(x, .26, .228); ball(.036, 0x14100e, 0, 0, 0, e, 1, 1.4, .5); ball(.011, glow(0xffffff), .012, .02, .017, e).castShadow = false; return e; });
+  const brows = [-1, 1].map(s => { const b = live(group(head)); b.position.set(s * .098, .36, .213); box(.1, .024, .03, hair, 0, 0, 0, b); return b; });
+  const mouth = {}, lip = 0x5d1f1a, m = (n, f) => { const g = live(group(head)); g.position.set(0, .125, .222); f(g); g.visible = false; mouth[n] = g; };
+  m('smile', g => (ring(.055, .011, lip, 0, .03, 0, g, Math.PI).rotation.z = Math.PI)); m('flat', g => box(.09, .02, .02, lip, 0, 0, 0, g));
+  m('frown', g => ring(.05, .011, lip, 0, -.02, 0, g, Math.PI)); m('open', g => { ball(.05, lip, 0, 0, 0, g, 1.1, 1, .4); ball(.03, 0xd8606a, 0, -.02, .008, g, 1.1, .6, .5); });
+  m('foam', g => [[0, 0, .05], [-.05, .01, .035], [.05, .012, .035], [.02, -.045, .032], [-.03, -.04, .028]].forEach(([x, y, r]) => ball(r, 0xffffff, x, y, .01, g)));
+  // limbs
+  for (const [k, s] of [['l', 1], ['r', -1]]) {
+    const a = j('a' + k, chest, s * .275, .41), e = j('e' + k, a, 0, -.25), l = j('l' + k, hips, s * .115, 0), n = j('k' + k, l, 0, -.28);
+    pill(.082, .12, shirt, 0, -.07, 0, a); pill(.06, .16, skin, 0, -.16, 0, a); pill(.057, .15, skin, 0, -.11, 0, e); ball(.075, skin, 0, -.25, 0, e);
+    pill(.098, .18, pants, 0, -.13, 0, l); pill(.085, .17, pants, 0, -.12, 0, n); box(.17, .13, .31, shoe, 0, -.295, .05, n); box(.175, .04, .32, trim, 0, -.34, .05, n);
+    J['h' + k] = live(group(e)); J['h' + k].position.y = -.25;                       // hands: attach things here
+  }
+  [...JOINTS.map(n => J[n]), ...eyes, ...brows, ...Object.values(mouth)].forEach(bake);
+  const rig = {
+    root, J, clip: 'idle', speed: 1, t: Math.random() * 9, blink: 2, mood: '', fresh: true,
+    face(mood) {
+      if (this.mood === mood) return this; this.mood = mood;
+      const [tilt, y, mo] = { happy: [0, .365, 'smile'], calm: [0, .36, 'flat'], sad: [-.3, .365, 'frown'], cross: [.35, .345, 'flat'], angry: [.55, .33, 'frown'], shout: [.55, .335, 'open'], shock: [-.15, .4, 'open'], foam: [0, .37, 'foam'], sleep: [-.1, .35, 'flat'] }[mood];
+      brows.forEach((b, i) => { b.rotation.z = (i ? 1 : -1) * tilt; b.position.y = y; }); for (const n in mouth) mouth[n].visible = n === mo; return this;
+    },
+    play(name, speed = 1) { this.speed = speed; if (this.clip !== name) { this.clip = name; this.t = 0; } return this; },
+    update(dt) {
+      this.t += dt * this.speed; const p = (CLIPS[this.clip] || CLIPS.idle)(this.t), k = this.fresh ? 1 : 1 - Math.exp(-dt * 20); this.fresh = false;
+      for (const n of JOINTS) { const r = J[n].rotation, q = p[n] || [0, 0, 0]; r.x += (q[0] - r.x) * k; r.y += ((q[1] || 0) - r.y) * k; r.z += ((q[2] || 0) - r.z) * k; }
+      hips.position.y += (.64 + (p.lift || 0) - hips.position.y) * k;
+      this.blink -= dt; if (this.blink < -.12) this.blink = 1.5 + Math.random() * 3;
+      eyes.forEach(e => (e.scale.y = this.mood === 'sleep' ? .12 : this.mood === 'shock' ? 1.3 : this.blink < 0 ? .12 : 1));
+    },
+  };
+  return rig.face('happy');
+}
+
+const stride = (t, f, a, bend) => {
+  const k = S(t * f), c = C(t * f);
+  return { ll: [-k * a], lr: [k * a], kl: [.15 + bend * pos(c)], kr: [.15 + bend * pos(-c)], al: [k * a, 0, .12], ar: [-k * a, 0, -.12], lift: Math.abs(c) * .045 * a };
+};
+const CLIPS = {
+  idle: t => ({ lift: S(t * 2.4) * .008, al: [0, 0, .14], ar: [0, 0, -.14], el: [-.2], er: [-.2], head: [0, S(t * .8) * .12] }),
+  walk: t => ({ ...stride(t, 7, .5, .6), el: [-.3], er: [-.3], chest: [.12] }),
+  tired: t => ({ ...stride(t, 6, .4, .4), el: [-.2], er: [-.2], chest: [.5 + S(t * 9) * .05], head: [-.25, 0, S(t * 3) * .2] }),
+  run: t => ({ ...stride(t, 12, .95, 1.25), el: [-1.5], er: [-1.5], chest: [.22, S(t * 12) * .12] }),
+  hail: t => ({ ...stride(t, 12, .95, 1.25), el: [-1.5], ar: [0, 0, -2.7 + S(t * 14) * .3], er: [0], chest: [.12] }),
+  jump: () => ({ ll: [-1.2], kl: [1.5], lr: [.5], kr: [1], al: [0, 0, 2.5], ar: [0, 0, -2.5], chest: [.15] }),
+  fall: t => ({ al: [0, 0, 1.6 + S(t * 14) * .6], ar: [0, 0, -1.6 + S(t * 14) * .6], ll: [S(t * 14) * .8], lr: [-S(t * 14) * .8], kl: [.6], kr: [.6], head: [-.2] }),
+  brush: t => ({ ar: [-1.72, 0, .55 + S(t * 16) * .13], er: [-.85 + S(t * 16) * .1], al: [-.5, 0, .1], el: [-.7], head: [.04, .05, S(t * 8) * .05], lift: S(t * 16) * .006 }),
+  cheer: t => ({ al: [0, 0, 2.7 - S(t * 10) * .3], ar: [0, 0, -2.7 + S(t * 10) * .3], kl: [.3 * pos(S(t * 6))], kr: [.3 * pos(S(t * 6))], lift: Math.abs(S(t * 6)) * .2 }),
+  sit: t => ({ ll: [-1.5, 0, .1], lr: [-1.5, 0, -.1], kl: [1.4], kr: [1.4], al: [-.4, 0, .15], ar: [-.4, 0, -.15], el: [-.6], er: [-.6], lift: S(t * 2) * .005 }),
+  sleep: t => ({ al: [-.4, 0, .5], ar: [0, 0, -2.4], er: [-.5], ll: [-.25, 0, .2], kl: [.6], chest: [S(t * 2) * .02], head: [0, .3] }),
+  wave: t => ({ ar: [0, 0, -2.5 + S(t * 9) * .35], er: [0, 0, S(t * 9) * .3], al: [0, 0, .14], el: [-.2], head: [0, 0, .08] }),
+  point: t => ({ ar: [-1.45 + S(t * 7) * .06, 0, 0], al: [0, 0, .5], el: [-1.7], chest: [-.05 + S(t * 14) * .03] }),
+  laugh: t => ({ chest: [.3 + S(t * 16) * .07], head: [-.35 + S(t * 16) * .08], al: [-.7, 0, -.35], ar: [-.7, 0, .35], el: [-1.4], er: [-1.4], lift: S(t * 16) * .012 }),
+  carry: t => ({ ...stride(t, 6, .35, .4), al: [0, 0, .2], ar: [0, 0, -.2], el: [-.1], er: [-.1], chest: [.18], head: [.1] }),
+  phone: t => ({ ar: [-.9, 0, -.5], er: [-2.1], al: [0, 0, .5], el: [-1.6], head: [S(t * 5) * .05, S(t * 1.3) * .15, .1] }),
+};
+
+// ---------- crowd: extra people who live in the current scene ----------
+const folk = [];
+export function extra(style, x, z, turn = 0, clip = 'idle', parent) { const p = person(style, parent); p.root.position.set(x, 0, z); p.root.rotation.y = turn; p.play(clip); folk.push(p); return p; }
+export const LOOKS = {
+  sam: { shirt: 0xd8402f, trim: 0xffffff, skin: 0x9c6040, cap: 0xd8402f, num: '1' },
+  mate: { shirt: 0x8b4fa8, skin: 0xc68a5e, pants: 0xb9ad98, style: 'neat', trim: 0xffffff },
+  a: { shirt: 0xe5a52a, skin: 0x8a5637, style: 'neat', trim: 0xffffff }, b: { shirt: 0x2c8a55, skin: 0xc68a5e, trim: 0xffffff },
+  c: { shirt: 0xe26d8f, skin: 0xb0754c, style: 'bun', trim: 0xffffff }, d: { shirt: 0x3fa7b5, skin: 0xa56a44, cap: 0x23443a, trim: 0xffffff },
+};
+export function updatePeople(dt) { lalit.update(dt); folk.forEach(p => p.update(dt)); }
+
+// ---------- Lalit ----------
+const rig = person({ num: '5' }, null), root = new THREE.Group(); root.add(rig.root); scene.add(root);
+const brush = live(group(rig.J.hr)); box(.26, .025, .02, 0x3fa7b5, .07, -.02, 0, brush); box(.07, .02, .05, 0xffffff, .17, -.02, .025, brush); brush.visible = false;
+export const lalit = {
+  root, rig, clip: 'idle', mixer: null, actions: {}, current: null,
+  face(m) { rig.face(m); }, hold(on) { brush.visible = on; },
+  play(name, speed = 1) {
+    rig.play(name, speed); const same = this.clip === name; this.clip = name; if (!this.mixer) return;
+    if (same && this.current) { this.current.timeScale = speed; return; }
+    const want = { walk: ['walk', 'run'], tired: ['walk', 'run'], hail: ['run'], run: ['run', 'walk'], jump: ['jump', 'run'], fall: ['fall', 'idle'], brush: ['brush', 'idle'], cheer: ['cheer', 'celebrat', 'victory', 'jump', 'idle'], carry: ['walk'] }[name] || [name, 'idle'];
+    const key = want.map(w => Object.keys(this.actions).find(k => k.includes(w))).find(Boolean) || Object.keys(this.actions)[0], next = this.actions[key]; if (!next) return;
+    next.setLoop(/jump|fall/.test(name) ? THREE.LoopOnce : THREE.LoopRepeat); next.clampWhenFinished = true;
+    if (next !== this.current) { next.reset().fadeIn(.15).play(); this.current?.fadeOut(.15); this.current = next; } next.timeScale = speed;
+  },
+  update(dt) { rig.update(dt); this.mixer?.update(dt); },
+};
+onNewWorld(() => { folk.length = 0; root.position.set(0, 0, 0); root.rotation.set(0, 0, 0); root.scale.set(1, 1, 1); root.visible = true; rig.fresh = true; lalit.play('idle'); lalit.face('happy'); lalit.hold(false); });
+
+// Optional: put your own character at public/models/lalit.glb and it replaces the built-in one.
+(async () => {
+  const url = 'models/lalit.glb', r = await fetch(url, { method: 'HEAD' }).catch(() => null);
+  if (!r?.ok || r.headers.get('content-type')?.includes('html')) return;
+  try {
+    const { scene: m, animations } = await new GLTFLoader().loadAsync(url); m.updateMatrixWorld(true);
+    console.info('lalit.glb clips:', animations.map(a => a.name));
+    const b = new THREE.Box3().setFromObject(m), k = 1.75 / (b.max.y - b.min.y); m.scale.multiplyScalar(k); m.position.y -= b.min.y * k;
+    m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
+    rig.root.visible = false; root.add(m);
+    if (animations.length) { lalit.mixer = new THREE.AnimationMixer(m); animations.forEach(a => (lalit.actions[a.name.toLowerCase()] = lalit.mixer.clipAction(a))); }
+    const c = lalit.clip; lalit.clip = ''; lalit.play(c);
+  } catch (e) { console.warn('Could not load lalit.glb, keeping the built-in Lalit', e); }
+})();
+
+// ---------- Sam's face for the phone and the suspicion meter ----------
+export const faces = {};
+export function takePortraits() {
+  const r = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }); r.setSize(160, 160);
+  const s = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 1, .1, 20), l = new THREE.DirectionalLight(0xfff0d8, 2.4); l.position.set(2, 3, 5);
+  s.add(new THREE.HemisphereLight(0xffffff, 0xd0a070, 1.9), l); cam.position.set(.25, 1.5, 2.1); cam.lookAt(0, 1.4, 0);
+  for (const [name, mood, skin] of [['happy', 'happy', 0x9c6040], ['doubt', 'cross', 0x9c6040], ['cross', 'angry', 0xa8543a], ['angry', 'shout', 0xbd3f2c]]) {
+    const p = person({ ...LOOKS.sam, skin }, null).face(mood); p.update(0); s.add(p.root); r.render(s, cam); faces[name] = r.domElement.toDataURL(); s.remove(p.root);
+  }
+  r.dispose(); r.forceContextLoss();
+}

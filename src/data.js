@@ -12,7 +12,7 @@ export const RULES = {
 
 export const TASKS = [
   { id: 'brush', verb: 'SCRUB!', hint: 'Alternate ← and →', limit: 18 },
-  { id: 'room', verb: 'FIND!', hint: 'Drag things aside. Click your jersey, bat, shoes and keys', limit: 45 },
+  { id: 'room', verb: 'FIND!', hint: 'Drag the mess aside. Click your jersey, bat, shoes and keys', limit: 45 },
   { id: 'shoes', verb: 'CLEAN! LACE!', hint: 'Rub off the mud, then click the holes in order', limit: 26 },
   { id: 'road', verb: 'CROSS!', hint: 'Arrow keys or WASD. Reach the bus stop', limit: 36 },
   { id: 'photo', verb: 'FAKE IT!', hint: 'Drag to aim. Get the ground in, keep the hostel out', limit: 26 },
@@ -21,35 +21,35 @@ export const TASKS = [
 
 // k: p = perfect, r = risky, c = critical. claim = what Sam will remember.
 export const BEATS = [
-  { kind: 'Phone call', ask: ['Kidhar hai? Everyone is here.'], replies: [
+  { kind: 'Phone call', facts: ["Sam is standing at the ground", "Everyone else has already reached", "The session started at 10:30"], ask: ['Kidhar hai? Everyone is here.'], replies: [
     { k: 'p', t: 'Just got in an auto. Traffic looks bad.', claim: 'in an auto, bad traffic', sam: 'Hmm. Okay. Come fast.' },
     { k: 'r', t: 'In the auto, 5 minutes!', claim: 'in an auto, 5 minutes away', sam: '5 minutes. I am counting.' },
     { k: 'c', t: "I'm at the ground. Where are YOU?", sam: 'I am standing at the ground, genius.' } ] },
-  { kind: 'Voice note', ask: ['Why can I hear water behind you?'], replies: [
+  { kind: 'Voice note', facts: ["Sam can hear running water on the call", "The sky is clear and sunny", "Lalit said he was travelling"], ask: ['Why can I hear water behind you?'], replies: [
     { k: 'p', t: "We stopped at a tea stall. He's washing glasses.", claim: 'auto stopped at a tea stall', sam: 'Bring me one also.' },
     { k: 'r', t: "It's raining here.", claim: 'it is raining where he is', sam: 'Raining? I am in full sun, bro.' },
     { k: 'c', t: "I'm just washing my face.", sam: 'In an AUTO?' } ] },
-  { kind: 'Roommate alert', ask: ['Your roommate says you are in the room.'], replies: [
+  { kind: 'Roommate alert', facts: ["Sam is on a call with Lalit's roommate right now", "The roommate says Lalit is in the room"], ask: ['Your roommate says you are in the room.'], replies: [
     { k: 'p', t: 'He saw my old kit bag. I took the new one.', claim: 'took the new kit bag', sam: 'He is half asleep anyway. Fine.' },
     { k: 'r', t: "Ignore him, he's half asleep.", claim: 'roommate is asleep', sam: 'He sounded very awake.' },
     { k: 'c', t: 'Impossible. He went home yesterday.', sam: 'I am on a call with him RIGHT NOW.' } ] },
-  { kind: 'Live location', ask: ['Send live location. Now.'], replies: [
+  { kind: 'Live location', facts: ["Sam is asking for a live location pin", "Lalit's real pin would show the Boys' Hostel"], ask: ['Send live location. Now.'], replies: [
     { k: 'p', t: 'Battery is 4%. It will die. Just call me.', claim: 'battery is 4%', sam: 'Always 4% with you.' },
     { k: 'r', t: "GPS isn't working, bro.", claim: 'GPS is broken', sam: 'Very convenient.' },
     { k: 'c', t: '📍 Sharing live location', sam: 'The pin says BOYS\' HOSTEL.' } ] },
-  { kind: 'Video call', ask: ['📹 Video call. Show me the auto.'], replies: [
+  { kind: 'Video call', facts: ["Sam wants to see the auto on a video call", "Sam is standing at the ground and Lalit is not there"], ask: ['📹 Video call. Show me the auto.'], replies: [
     { k: 'p', t: 'Answer, show the auto for 2 seconds, "battery!"', claim: 'showed the auto on video', sam: 'Okay okay, I saw an auto. Send a photo of where you are.',
       evidence: 'brush', evidenceSam: 'Why is there TOOTHPASTE on your face? Send a photo of where you are.' },
     { k: 'r', t: 'Reject the call. "Network issue."', claim: 'network is bad', sam: 'Then send a photo.' },
     { k: 'c', t: "I'm already inside the ground, look!", sam: 'That is an auto seat behind you.' } ] },
-  { kind: 'Message', ask: ['Toss is done. Where EXACTLY?'], replies: [
+  { kind: 'Message', facts: ["The toss is done", "Sam is at the ground and cannot see Lalit"], ask: ['Toss is done. Where EXACTLY?'], replies: [
     { k: 'p', t: "Stuck in a jam near the ground. I'm running!", claim: 'running from the jam', sam: 'Finally something I believe.' },
     { k: 'r', t: '2 minutes!', claim: '2 minutes away', sam: 'Your 2 minutes or real 2 minutes?' },
     { k: 'c', t: 'Just parking my bike.', sam: 'WHAT bike? You were in an auto.' } ] },
 ];
 
 // Used once Sam knows Lalit overslept.
-export const CHECKIN = { kind: 'Message', ask: ['How far now? Truth only.'], replies: [
+export const CHECKIN = { kind: 'Message', facts: ["Sam already knows Lalit overslept"], ask: ['How far now? Truth only.'], replies: [
   { k: 'p', t: 'Not close yet, but moving fast. Sorry.', claim: 'honest update', sam: 'Okay. Run.' },
   { k: 'r', t: '5 minutes!', claim: '5 minutes away', sam: 'Not this again.' },
   { k: 'c', t: "I'm already there!", sam: 'We JUST talked about this.' } ] };
@@ -64,3 +64,6 @@ export const ENDINGS = {
   caught: { title: 'Caught, But Here', text: 'You get to play. Your new name on the scoreboard is "5 Minutes".' },
   late: { title: 'Umpire Lalit', text: 'They started without you. You are carrying the water bottles.' },
 };
+
+// Sam's lines when the AI is slow or switched off.
+export const BACKUP = ['Hmm. That sounds made up, but okay.', 'I am writing this one down.', 'Interesting story. I will check it.', 'Sure, sure. And I am Sachin.', 'Every day a new story with you.'];
