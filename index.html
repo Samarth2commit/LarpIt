@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232463b0'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23d8402f'/%3E%3C/svg%3E">
+<title>Larpit</title>
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<div id="app">
+  <main id="stage">
+    <canvas id="gl"></canvas>
+    <div id="taskLayer"></div>
+    <header id="hud" hidden>
+      <div id="clock">10:30</div>
+      <div id="sus"><span id="face">😀</span><div class="meter"><i id="susBar"></i></div><small>Sam's suspicion</small></div>
+    </header>
+    <div id="task" hidden><strong id="verb"></strong><span id="hint"></span><div class="meter"><i id="timeBar"></i></div></div>
+    <div id="pad"></div>
+    <div id="caption" hidden></div>
+    <div id="spam" hidden></div>
+    <div id="floats"></div>
+    <div id="card" hidden></div>
+  </main>
+  <aside id="phone">
+    <div id="phoneHead"><b>Sam</b><span id="phoneStatus">online</span></div>
+    <div id="chat" aria-live="polite"></div>
+    <div id="replies"></div>
+  </aside>
+</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

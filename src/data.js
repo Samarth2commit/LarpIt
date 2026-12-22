@@ -1,0 +1,66 @@
+// All numbers, lies and endings live here, so balance and jokes can change without touching game code.
+export const RULES = {
+  total: 240, secPerMin: 8,               // 10:30 -> 11:00, one game minute = 8 real seconds
+  perfect: { sus: -10, cut: 0 },
+  risky: { sus: 20, cut: 0.15 },
+  critical: { sus: 25, cut: 0.25, cost: 8 },
+  truth: { cost: 16, quiet: 2 },
+  caught: { cost: 24, quiet: 1, cut: 0.25 },
+  timeout: 8,
+  extraAt: [40, 70],                      // suspicion levels that add an interruption
+};
+
+export const TASKS = [
+  { id: 'brush', verb: 'SCRUB!', hint: 'Alternate ← and →', limit: 18 },
+  { id: 'room', verb: 'FIND!', hint: 'Drag things aside. Click your jersey, bat, shoes and keys', limit: 45 },
+  { id: 'shoes', verb: 'CLEAN! LACE!', hint: 'Rub off the mud, then click the holes in order', limit: 26 },
+  { id: 'road', verb: 'CROSS!', hint: 'Arrow keys or WASD. Reach the bus stop', limit: 36 },
+  { id: 'photo', verb: 'FAKE IT!', hint: 'Drag to aim. Get the ground in, keep the hostel out', limit: 26 },
+  { id: 'run', verb: 'RUN!', hint: 'Hold → to sprint, let go to breathe, Space to jump', limit: 36 },
+];
+
+// k: p = perfect, r = risky, c = critical. claim = what Sam will remember.
+export const BEATS = [
+  { kind: 'Phone call', ask: ['Kidhar hai? Everyone is here.'], replies: [
+    { k: 'p', t: 'Just got in an auto. Traffic looks bad.', claim: 'in an auto, bad traffic', sam: 'Hmm. Okay. Come fast.' },
+    { k: 'r', t: 'In the auto, 5 minutes!', claim: 'in an auto, 5 minutes away', sam: '5 minutes. I am counting.' },
+    { k: 'c', t: "I'm at the ground. Where are YOU?", sam: 'I am standing at the ground, genius.' } ] },
+  { kind: 'Voice note', ask: ['Why can I hear water behind you?'], replies: [
+    { k: 'p', t: "We stopped at a tea stall. He's washing glasses.", claim: 'auto stopped at a tea stall', sam: 'Bring me one also.' },
+    { k: 'r', t: "It's raining here.", claim: 'it is raining where he is', sam: 'Raining? I am in full sun, bro.' },
+    { k: 'c', t: "I'm just washing my face.", sam: 'In an AUTO?' } ] },
+  { kind: 'Roommate alert', ask: ['Your roommate says you are in the room.'], replies: [
+    { k: 'p', t: 'He saw my old kit bag. I took the new one.', claim: 'took the new kit bag', sam: 'He is half asleep anyway. Fine.' },
+    { k: 'r', t: "Ignore him, he's half asleep.", claim: 'roommate is asleep', sam: 'He sounded very awake.' },
+    { k: 'c', t: 'Impossible. He went home yesterday.', sam: 'I am on a call with him RIGHT NOW.' } ] },
+  { kind: 'Live location', ask: ['Send live location. Now.'], replies: [
+    { k: 'p', t: 'Battery is 4%. It will die. Just call me.', claim: 'battery is 4%', sam: 'Always 4% with you.' },
+    { k: 'r', t: "GPS isn't working, bro.", claim: 'GPS is broken', sam: 'Very convenient.' },
+    { k: 'c', t: '📍 Sharing live location', sam: 'The pin says BOYS\' HOSTEL.' } ] },
+  { kind: 'Video call', ask: ['📹 Video call. Show me the auto.'], replies: [
+    { k: 'p', t: 'Answer, show the auto for 2 seconds, "battery!"', claim: 'showed the auto on video', sam: 'Okay okay, I saw an auto. Send a photo of where you are.',
+      evidence: 'brush', evidenceSam: 'Why is there TOOTHPASTE on your face? Send a photo of where you are.' },
+    { k: 'r', t: 'Reject the call. "Network issue."', claim: 'network is bad', sam: 'Then send a photo.' },
+    { k: 'c', t: "I'm already inside the ground, look!", sam: 'That is an auto seat behind you.' } ] },
+  { kind: 'Message', ask: ['Toss is done. Where EXACTLY?'], replies: [
+    { k: 'p', t: "Stuck in a jam near the ground. I'm running!", claim: 'running from the jam', sam: 'Finally something I believe.' },
+    { k: 'r', t: '2 minutes!', claim: '2 minutes away', sam: 'Your 2 minutes or real 2 minutes?' },
+    { k: 'c', t: 'Just parking my bike.', sam: 'WHAT bike? You were in an auto.' } ] },
+];
+
+// Used once Sam knows Lalit overslept.
+export const CHECKIN = { kind: 'Message', ask: ['How far now? Truth only.'], replies: [
+  { k: 'p', t: 'Not close yet, but moving fast. Sorry.', claim: 'honest update', sam: 'Okay. Run.' },
+  { k: 'r', t: '5 minutes!', claim: '5 minutes away', sam: 'Not this again.' },
+  { k: 'c', t: "I'm already there!", sam: 'We JUST talked about this.' } ] };
+
+export const TRUTH = { t: 'Tell the truth: "I overslept. I\'m coming."', sam: ['You WHAT?!', '…okay. Thanks for saying it. Come fast, I will hold a spot.'] };
+export const CAUGHT = ['STOP. You just woke up, didn\'t you?', 'Now EVERYONE is laughing. Come fast.'];
+export const SPAM = ['???', 'Bro.', 'BRO.', 'Poll: Is Lalit still in bed?  Yes 9 · No 0', 'Hello?', 'Seen at 10:41. SEEN.'];
+
+export const ENDINGS = {
+  master: { title: 'Master Larper', text: 'Sam takes you into his team. Nobody suspects a thing. Then your roommate walks in: "Bro, you left your alarm ringing."' },
+  honest: { title: 'Honestly Late', text: '"Next time, say it first," says Sam. He kept a batting spot for you.' },
+  caught: { title: 'Caught, But Here', text: 'You get to play. Your new name on the scoreboard is "5 Minutes".' },
+  late: { title: 'Umpire Lalit', text: 'They started without you. You are carrying the water bottles.' },
+};
