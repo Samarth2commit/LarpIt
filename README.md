@@ -14,8 +14,14 @@ A 3D browser comedy about being late, and about remembering what you said to hid
 
 </div>
 
-<!-- PLACEHOLDER: when they are ready, add the live game and demo video links here:
-**[Play the game](LIVE_URL)** · **[Watch the demo](VIDEO_URL)**
+<div align="center">
+
+**Larpit is live. [Play it at heuris.live](https://heuris.live)**
+
+</div>
+
+<!-- PLACEHOLDER: when it is ready, add the demo video link here:
+**[Watch the demo](VIDEO_URL)**
 -->
 
 ---
