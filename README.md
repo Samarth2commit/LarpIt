@@ -88,8 +88,8 @@ A skilled liar can win. However, telling the truth once costs only two game minu
 ### Installation
 
 ```bash
-git clone https://github.com/Samarth2commit/LARPIT-PART-2.git
-cd LARPIT-PART-2
+git clone https://github.com/Samarth2commit/LarpIt.git
+cd LarpIt
 npm install
 npm run dev
 ```
