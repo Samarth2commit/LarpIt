@@ -4,3 +4,5 @@ dist
 .env.*
 .vercel
 first-call.mp3
+.wrangler
+.dev.vars*

@@ -1,0 +1,10 @@
+{
+  // The Worker behind heuris.live. Its routes are set in the Cloudflare dashboard, so they are not listed here.
+  "name": "larpit",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "keep_vars": true,
+  "assets": { "directory": "./dist", "run_worker_first": ["/api/*"] }
+}
