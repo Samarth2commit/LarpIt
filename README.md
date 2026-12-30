@@ -16,7 +16,7 @@ A 3D browser comedy about being late, and about remembering what you said to hid
 
 <div align="center">
 
-**Larpit is live. [Play it at heuris.live](https://heuris.live)**
+**Larpit is live. [Play it at larpit.heuris.live](https://larpit.heuris.live)**
 
 </div>
 
